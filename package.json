@@ -12,13 +12,10 @@
   "files": [
     "dist"
   ],
-  "main": "./dist/react-marketing-popups.umd.cjs",
-  "module": "./dist/react-marketing-popups.es.js",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "sideEffects": [
-    "**/*.css",
-    "src/components/**/*.css"
-  ],
+  "sideEffects": false,
   "scripts": {
     "dev": "vite",
     "build": "vite build && tsc --emitDeclarationOnly --declaration --outDir dist",
@@ -65,8 +62,102 @@
     "vitest": "^4.0.8"
   },
   "exports": {
-    ".": "./dist/index.js",
-    "./components/Banner": "./dist/src/components/Banner/index.js",
-    "./components/Banner/Banner": "./dist/src/components/Banner/Banner"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./components/Banner": {
+      "import": "./dist/components/Banner/index.js",
+      "require": "./dist/components/Banner/index.cjs"
+    },
+    "./components/Banner/Banner": {
+      "import": "./dist/components/Banner/Banner.js",
+      "require": "./dist/components/Banner/Banner.cjs"
+    },
+    "./components/Banner/BannerByTimer": {
+      "import": "./dist/components/Banner/BannerByTimer.js",
+      "require": "./dist/components/Banner/BannerByTimer.cjs"
+    },
+    "./components/Banner/BannerByExit": {
+      "import": "./dist/components/Banner/BannerByExit.js",
+      "require": "./dist/components/Banner/BannerByExit.cjs"
+    },
+    "./components/Banner/BannerByScroll": {
+      "import": "./dist/components/Banner/BannerByScroll.js",
+      "require": "./dist/components/Banner/BannerByScroll.cjs"
+    },
+    "./components/Banner/BannerByInactivity": {
+      "import": "./dist/components/Banner/BannerByInactivity.js",
+      "require": "./dist/components/Banner/BannerByInactivity.cjs"
+    },
+    "./components/Popout": {
+      "import": "./dist/components/Popout/index.js",
+      "require": "./dist/components/Popout/index.cjs"
+    },
+    "./components/Popout/Popout": {
+      "import": "./dist/components/Popout/Popout.js",
+      "require": "./dist/components/Popout/Popout.cjs"
+    },
+    "./components/Popout/PopoutByTimer": {
+      "import": "./dist/components/Popout/PopoutByTimer.js",
+      "require": "./dist/components/Popout/PopoutByTimer.cjs"
+    },
+    "./components/Popout/PopoutByExit": {
+      "import": "./dist/components/Popout/PopoutByExit.js",
+      "require": "./dist/components/Popout/PopoutByExit.cjs"
+    },
+    "./components/Popout/PopoutByScroll": {
+      "import": "./dist/components/Popout/PopoutByScroll.js",
+      "require": "./dist/components/Popout/PopoutByScroll.cjs"
+    },
+    "./components/Popout/PopoutByInactivity": {
+      "import": "./dist/components/Popout/PopoutByInactivity.js",
+      "require": "./dist/components/Popout/PopoutByInactivity.cjs"
+    },
+    "./components/SlideIn": {
+      "import": "./dist/components/SlideIn/index.js",
+      "require": "./dist/components/SlideIn/index.cjs"
+    },
+    "./components/SlideIn/SlideIn": {
+      "import": "./dist/components/SlideIn/SlideIn.js",
+      "require": "./dist/components/SlideIn/SlideIn.cjs"
+    },
+    "./components/SlideIn/SlideInByTimer": {
+      "import": "./dist/components/SlideIn/SlideInByTimer.js",
+      "require": "./dist/components/SlideIn/SlideInByTimer.cjs"
+    },
+    "./components/SlideIn/SlideInByExit": {
+      "import": "./dist/components/SlideIn/SlideInByExit.js",
+      "require": "./dist/components/SlideIn/SlideInByExit.cjs"
+    },
+    "./components/SlideIn/SlideInByScroll": {
+      "import": "./dist/components/SlideIn/SlideInByScroll.js",
+      "require": "./dist/components/SlideIn/SlideInByScroll.cjs"
+    },
+    "./components/SlideIn/SlideInByInactivity": {
+      "import": "./dist/components/SlideIn/SlideInByInactivity.js",
+      "require": "./dist/components/SlideIn/SlideInByInactivity.cjs"
+    },
+    "./hooks/useTimerTrigger": {
+      "import": "./dist/hooks/useTimerTrigger.js",
+      "require": "./dist/hooks/useTimerTrigger.cjs"
+    },
+    "./hooks/useExitIntentTrigger": {
+      "import": "./dist/hooks/useExitIntentTrigger.js",
+      "require": "./dist/hooks/useExitIntentTrigger.cjs"
+    },
+    "./hooks/useScrollTrigger": {
+      "import": "./dist/hooks/useScrollTrigger.js",
+      "require": "./dist/hooks/useScrollTrigger.cjs"
+    },
+    "./hooks/useInactivityTrigger": {
+      "import": "./dist/hooks/useInactivityTrigger.js",
+      "require": "./dist/hooks/useInactivityTrigger.cjs"
+    },
+    "./hooks/usePersistence": {
+      "import": "./dist/hooks/usePersistence.js",
+      "require": "./dist/hooks/usePersistence.cjs"
+    }
   }
 }

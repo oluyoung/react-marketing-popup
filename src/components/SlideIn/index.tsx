@@ -3,8 +3,6 @@ import { SlideInByTimer } from './SlideInByTimer';
 import { SlideInByExit } from './SlideInByExit';
 import { SlideInByScroll } from './SlideInByScroll';
 import { SlideInByInactivity } from './SlideInByInactivity';
-import '../../animate.min.css';
-
 export const SlideIn = ({
   trigger,
   ...props

@@ -2,14 +2,38 @@
 /// <reference types="vite/client" />
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { libInjectCss } from "vite-plugin-lib-inject-css";
 import dts from "vite-plugin-dts";
+import { globSync } from "glob";
+
+// Build a map of all component and hook entry points for tree-shakable output.
+// Each file becomes its own entry so consumers can import only what they need.
+const entries = Object.fromEntries(
+  globSync(
+    [
+      "src/components/**/*.{ts,tsx}",
+      "src/hooks/*.ts",
+      "src/index.ts",
+    ],
+    {
+      ignore: ["**/*.stories.*", "**/*.test.*", "**/*.spec.*"],
+    }
+  ).map((file) => {
+    const withoutExt = file.slice(0, file.length - path.extname(file).length);
+    const entryName = path.relative("src", withoutExt);
+    return [entryName, fileURLToPath(new URL(file, import.meta.url))];
+  })
+);
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [
     react(),
+    // Injects component CSS directly into each JS module so consumers don't
+    // need to import any CSS file in their application.
     libInjectCss(),
     dts({
       insertTypesEntry: true,
@@ -26,38 +50,28 @@ export default defineConfig({
   build: {
     sourcemap: true,
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
-      name: "ReactMarketingPopups",
+      entry: entries,
       formats: ["es", "cjs"],
-      fileName: (format, entryName) => {
-        if (entryName.includes("src/index")) {
-          return `index.${format === "es" ? "js" : "cjs"}`;
-        }
-        return `${entryName}.${format === "es" ? "js" : "cjs"}`;
-      },
-      cssFileName: 'react-marketing-popups'
+      fileName: (format, entryName) =>
+        `${entryName}.${format === "es" ? "js" : "cjs"}`,
     },
     rollupOptions: {
-      external: ["react", "react-dom"],
+      external: ["react", "react-dom", "react/jsx-runtime"],
       output: {
         globals: {
           react: "React",
           "react-dom": "ReactDOM",
           "react/jsx-runtime": "react/jsx-runtime",
         },
+        // Suppress Rollup's named+default mixed-export warning for CSS modules.
+        exports: "named",
+        // Preserve the source module structure so each component is its own
+        // file — this is required for per-component tree-shaking.
         preserveModules: true,
-        // assetFileNames: "assets/[name][extname]",
-        // entryFileNames: "[name].js",
+        // Strip the "src/" prefix from output paths so dist layout mirrors
+        // the public package surface (dist/components/... not dist/src/...).
+        preserveModulesRoot: "src",
       },
-      // input: Object.fromEntries(globSync(['src/components/**/*.{ts,tsx}', 'src/hooks/**/*.ts', 'src/index.ts']).map(file => {
-      //   // This remove `src/` as well as the file extension from each
-      //   // file, so e.g. src/nested/foo.js becomes nested/foo
-      //   const entryName = path.relative('src', file.slice(0, file.length - path.extname(file).length));
-      //   // This expands the relative paths to absolute paths, so e.g.
-      //   // src/nested/foo becomes /project/src/nested/foo.js
-      //   const entryUrl = fileURLToPath(new URL(file, import.meta.url));
-      //   return [entryName, entryUrl];
-      // }))
     },
   },
   test: {

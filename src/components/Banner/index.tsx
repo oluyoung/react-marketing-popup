@@ -4,8 +4,6 @@ import { BannerByTimer } from './BannerByTimer';
 import { BannerByExit} from './BannerByExit';
 import { BannerByScroll } from './BannerByScroll';
 import { BannerByInactivity } from './BannerByInactivity';
-import '../../animate.min.css';
-
 export const Banner = ({
   trigger,
   ...props
