@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
-import { Popout } from '../components/Popout/Popout';
+import { Popout } from '../components/Popout';
 import { addDisableToProps } from './utils/add-disabled-to-props';
 import { PopoutCenter } from '../templates/popout/Center';
 import styles from './TriggerVIew.module.css';
@@ -9,7 +9,7 @@ import styles from './TriggerVIew.module.css';
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
 const meta: Meta<typeof Popout> = {
-  title: 'Components/Popout/Core',
+  title: 'Popout',
   component: Popout,
   args: {
     duration: 300,

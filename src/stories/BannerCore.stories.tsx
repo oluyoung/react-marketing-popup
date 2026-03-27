@@ -13,7 +13,7 @@ import styles from './TriggerVIew.module.css';
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
 const meta: Meta<typeof Banner> = {
-  title: 'Components/Banner/Core',
+  title: 'Banner',
   component: Banner,
   args: {
     open: false,

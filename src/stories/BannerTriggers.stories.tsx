@@ -1,14 +1,14 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import type { Meta, StoryObj } from '@storybook/react';
-import { Banner } from '../components/Banner';
+import { BannerWithTrigger } from '../components/Banner';
 import { addDisableToProps } from './utils/add-disabled-to-props';
 import BannerTriggerView from './BannerTriggerView';
 
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
-const meta: Meta<typeof Banner> = {
-  title: 'Components/Banner/Triggers',
-  component: Banner,
+const meta: Meta<typeof BannerWithTrigger> = {
+  title: 'Banner/BannerWithTrigger',
+  component: BannerWithTrigger,
   parameters: { layout: 'centered' },
   args: {
     position: 'bottom',

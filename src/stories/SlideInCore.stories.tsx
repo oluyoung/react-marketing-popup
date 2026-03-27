@@ -10,7 +10,7 @@ import styles from './TriggerVIew.module.css';
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
 const meta: Meta<typeof SlideIn> = {
-  title: 'Components/SlideIn/Core',
+  title: 'SlideIn',
   component: SlideIn,
   args: {
     open: false,

@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { SlideIn } from '../components/SlideIn';
+import { SlideInWithTrigger } from '../components/SlideIn';
 import { addDisableToProps } from './utils/add-disabled-to-props';
 import SlideInTriggerView from './SlideInTriggerView';
 
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
-const meta: Meta<typeof SlideIn> = {
-  title: 'Components/SlideIn/Triggers',
-  component: SlideIn,
+const meta: Meta<typeof SlideInWithTrigger> = {
+  title: 'SlideIn/SlideInWithTrigger',
+  component: SlideInWithTrigger,
   parameters: { layout: 'centered' },
   args: {
     position: 'left',

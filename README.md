@@ -41,23 +41,60 @@ yarn add react-marketing-popups
 
 ---
 
-# Quick Start Example
+# Styles
 
-### High-level components with built-in trigger and persistence
+Components ship with built-in styles. Import the CSS that matches what you use.
+
+### All components
 
 ```tsx
-import { Popout } from "react-marketing-popups";
+import 'react-marketing-popups/style.css';
+```
+
+### Per-component (recommended for tree-shaking)
+
+Only load the CSS for the components you actually use:
+
+```tsx
+import 'react-marketing-popups/Banner/style.css';
+import 'react-marketing-popups/Popout/style.css';
+import 'react-marketing-popups/SlideIn/style.css';
+```
+
+Import these once at your app entry point (e.g. `main.tsx` or `_app.tsx`), before rendering any components.
+
+### Overriding styles
+
+Since you control where the CSS import sits in your own stylesheet cascade, you can override any style by placing your rules after the import:
+
+```tsx
+// main.tsx
+import 'react-marketing-popups/Popout/style.css';
+import './my-overrides.css'; // your rules win
+```
+
+All components also accept `className` props (`containerClassName`, `contentClassName`, etc.) for targeted overrides without touching global CSS.
+
+---
+
+# Quick Start Example
+
+### High-level component with dynamic trigger selection
+
+```tsx
+import { PopoutWithTrigger } from "react-marketing-popups";
 
 export default function Example() {
   return (
-    <Popout
+    <PopoutWithTrigger
+      id="popout-1"
       trigger="timer"
       triggerProps={{ ms: 4000 }}
       open={false}
       onOpenChange={(v) => console.log("Open:", v)}
     >
       <div style={{ padding: 20 }}>Special Offer: 10% Off Today Only!</div>
-    </Popout>
+    </PopoutWithTrigger>
   );
 }
 ```
@@ -201,7 +238,29 @@ A smooth animated modal that can open manually or via a marketing trigger (timer
 | `animation` | `"fade"`, `"zoom"`, `"bounce"` | Animation effect used for open and close of component | "zoom"
 
 
-## Popout Core Component (No Triggers)
+## `PopoutWithTrigger` — Dynamic trigger selection
+
+Use this when you want to select the trigger at runtime via a prop rather than importing a specific trigger component.
+
+```tsx
+import { PopoutWithTrigger } from "react-marketing-popups";
+
+<PopoutWithTrigger
+  id="popout-1"
+  open={open}
+  onOpenChange={setOpen}
+  trigger="timer"
+  triggerProps={{ ms: 4000 }}
+>
+  <div style={{ padding: 20 }}>Special Offer: 10% Off Today Only!</div>
+</PopoutWithTrigger>
+```
+
+Swap `trigger` to `"scroll"`, `"exit"`, or `"inactivity"` and pass the matching `triggerProps` — no import changes needed.
+
+---
+
+## `PopoutCore` — No trigger, no persistence
 
 ```tsx
 import { PopoutCore } from "react-marketing-popups";
@@ -211,11 +270,11 @@ import { PopoutCore } from "react-marketing-popups";
 </PopoutCore>
 ```
 
-Use this when you want to control the trigger, and the persistence manually.
+Use this when you want full manual control over trigger logic and persistence.
 
 ---
 
-## Popout Trigger Wrapper Components
+## Popout by Trigger Components
 
 ### 1. `PopoutByTimer`
 

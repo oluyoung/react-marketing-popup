@@ -1,10 +1,30 @@
 /// <reference types="vitest/config" />
 /// <reference types="vite/client" />
 import { defineConfig } from "vite";
-import { resolve } from "node:path";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { libInjectCss } from "vite-plugin-lib-inject-css";
 import dts from "vite-plugin-dts";
+import { globSync } from "glob";
+
+const entries = Object.fromEntries(
+  globSync(
+    [
+      "src/components/**/*.{ts,tsx}",
+      "src/hooks/*.ts",
+      "src/types.ts",
+      "src/index.ts",
+    ],
+    {
+      ignore: ["**/*.stories.*", "**/*.test.*", "**/*.spec.*"],
+    }
+  ).map(file => {
+    const noExt = file.slice(0, file.length - path.extname(file).length);
+    const entryName = path.relative('src', noExt);
+    return [entryName, fileURLToPath(new URL(file, import.meta.url))];
+  })
+);
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
@@ -13,7 +33,6 @@ export default defineConfig({
     libInjectCss(),
     dts({
       insertTypesEntry: true,
-      rollupTypes: true,
       include: [
         "src/components/**/*.{ts,tsx}",
         "src/hooks/*.ts",
@@ -26,19 +45,14 @@ export default defineConfig({
   build: {
     sourcemap: true,
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
-      name: "ReactMarketingPopups",
+      entry: entries,
       formats: ["es", "cjs"],
       fileName: (format, entryName) => {
-        if (entryName.includes("src/index")) {
-          return `index.${format === "es" ? "js" : "cjs"}`;
-        }
-        return `${entryName}.${format === "es" ? "js" : "cjs"}`;
+        return `${entryName}.${format === 'es' ? 'js' : 'cjs'}`;
       },
-      cssFileName: 'react-marketing-popups'
     },
     rollupOptions: {
-      external: ["react", "react-dom"],
+      external: ["react", "react-dom", "react/jsx-runtime"],
       output: {
         globals: {
           react: "React",
@@ -46,18 +60,9 @@ export default defineConfig({
           "react/jsx-runtime": "react/jsx-runtime",
         },
         preserveModules: true,
-        // assetFileNames: "assets/[name][extname]",
-        // entryFileNames: "[name].js",
+        preserveModulesRoot: 'src',
+        exports: 'named',
       },
-      // input: Object.fromEntries(globSync(['src/components/**/*.{ts,tsx}', 'src/hooks/**/*.ts', 'src/index.ts']).map(file => {
-      //   // This remove `src/` as well as the file extension from each
-      //   // file, so e.g. src/nested/foo.js becomes nested/foo
-      //   const entryName = path.relative('src', file.slice(0, file.length - path.extname(file).length));
-      //   // This expands the relative paths to absolute paths, so e.g.
-      //   // src/nested/foo becomes /project/src/nested/foo.js
-      //   const entryUrl = fileURLToPath(new URL(file, import.meta.url));
-      //   return [entryName, entryUrl];
-      // }))
     },
   },
   test: {
