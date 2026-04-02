@@ -1,7 +1,7 @@
 {
   "name": "react-marketing-popups",
   "description": "Headless React Popout components and trigger hooks",
-  "version": "1.0.15",
+  "version": "1.1.0",
   "author": "Oluyoung <temi.olu@hotmail.com> (https://github.com/oluyoung)",
   "type": "module",
   "license": "ISC",

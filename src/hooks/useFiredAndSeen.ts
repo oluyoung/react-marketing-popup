@@ -12,8 +12,14 @@ type Props = {
 export const useFiredAndSeenEffect = ({ id, fired, onOpenChange, open, isOk }: Props) => {
   const { hasSeen, markSeen } = usePersistence(id);
   useEffect(() => {
-    if (fired && !hasSeen()) onOpenChange(true);
-    if (isOk) markSeen();
+    if (fired && !hasSeen()) {
+      onOpenChange(true);
+      return;
+    }
+    if (isOk) {
+      markSeen();
+      return;
+    }
     if (fired && !open) markSeen();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fired, isOk,]);
