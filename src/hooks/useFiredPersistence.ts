@@ -9,7 +9,7 @@ type Props = {
   onOpenChange: (value: boolean) => void;
 }
 
-export const useFiredAndSeenEffect = ({ id, fired, onOpenChange, open, isOk }: Props) => {
+export const useFiredPersistence = ({ id, fired, onOpenChange, open, isOk }: Props) => {
   const { hasSeen, markSeen } = usePersistence(id);
   useEffect(() => {
     if (fired && !hasSeen()) {

@@ -161,7 +161,7 @@ describe("Popout Component", () => {
       overlayElProps: { "data-overlay": "1" },
       containerElProps: { "data-container": "1" },
     };
-    const { getByRole } = renderPopout({ elemProps });
+    const { getByRole } = renderPopout();
     const overlay = getByRole("dialog");
     expect(overlay).toHaveAttribute("data-overlay", "1");
     expect(overlay.firstChild).toHaveAttribute("data-container", "1");
