@@ -1,17 +1,14 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import type { Meta, StoryObj } from '@storybook/react';
-import React, { useMemo } from 'react';
-import { SlideIn } from '../components/SlideIn/SlideIn';
+import { SlideIn as SlideInCore } from '../components/SlideIn/SlideIn';
 import { addDisableToProps } from './utils/add-disabled-to-props';
-import { SlideInLeft } from '../templates/slideIn/Left';
-import { SlideInRight } from '../templates/slideIn/Right';
-import styles from './TriggerVIew.module.css';
+import { SlideInContent } from './components/PopupsTriggerViews';
+import { CorePersistenceView, CoreView } from './components/PopupCoreViews';
 
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
-const meta: Meta<typeof SlideIn> = {
+const meta: Meta<typeof SlideInCore> = {
   title: 'SlideIn',
-  component: SlideIn,
+  component: SlideInCore,
   args: {
     open: false,
     position: 'right',
@@ -38,39 +35,29 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const SlideInCore: Story = {
-  render: (args) => {
-    const [open, setOpen] = React.useState(false);
-    const [ok, setOk] = React.useState(false);
+export const SlideIn: Story = {
+  render: (args) => (
+    <CoreView
+      Component={SlideInCore}
+      args={args}
+      id={`slideIn-${args.position}-${args.animation}`}
+      renderContent={({ setOk }) => (
+        <SlideInContent position={args.position as string} handleOk={setOk} />
+      )}
+    />
+  ),
+};
 
-    const handleOk = () => setOk(true);
-
-    const Content = useMemo(() => {
-      switch (args.position) {
-        case 'right':
-          return <SlideInLeft onOk={handleOk} />
-        case 'left':
-        default:
-          return <SlideInRight onOk={handleOk} />;
-      }
-    }, [args.position]);
-
-    return (
-      <div className={styles.container}>
-        <div className={styles.centerContent}>
-          <button onClick={() => { setOk(false); setOpen(true); }} className={styles.showMeBtn}>Show Me</button>
-        </div>
-
-        <SlideIn
-          {...args}
-          open={open}
-          onOpenChange={setOpen}
-          isOk={ok}
-          closeOnOk
-        >
-          {Content}
-        </SlideIn>
-      </div>
-    );
-  },
+export const SlideInPersistence: Story = {
+  render: (args) => (
+    <CorePersistenceView
+      Component={SlideInCore}
+      args={args}
+      id={`slideIn-${args.position}-${args.animation}`}
+      persistenceKey="banner-persisted"
+      renderContent={({ setOk }) => (
+        <SlideInContent position={args.position as string} handleOk={setOk} />
+      )}
+    />
+  ),
 };

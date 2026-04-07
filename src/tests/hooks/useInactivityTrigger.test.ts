@@ -1,8 +1,24 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
-import { useInactivityTrigger } from "../../hooks/useInactivityTrigger";
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { useInactivityTrigger } from '../../hooks/useInactivityTrigger';
 
-describe("useInactivityTrigger", () => {
+const TRACKED_EVENTS = [
+  'mousemove',
+  'mousemove',
+  'mousedown',
+  'click',
+  'keydown',
+  'keypress',
+  'keyup',
+  'scroll',
+  'touchstart',
+  'touchmove',
+  'resize',
+  'blur',
+  'focus',
+] as const;
+
+describe('useInactivityTrigger', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -13,119 +29,138 @@ describe("useInactivityTrigger", () => {
     vi.clearAllMocks();
   });
 
-  const setup = (ms?: number) => renderHook(() => useInactivityTrigger(ms));
+  const setup = (ms?: number, onOpenChange?: (v: boolean) => void) =>
+    renderHook(() => useInactivityTrigger({ ms, onOpenChange }));
 
-  const allEvents = [
-    "mousemove",
-    "mousemove",
-    "mousedown",
-    "click",
-    "keydown",
-    "keypress",
-    "keyup",
-    "scroll",
-    "touchstart",
-    "touchmove",
-    "resize",
-    "blur",
-    "focus",
-  ];
+  // ─── Initial state ────────────────────────────────────────────────────────────
 
-  test("returns fired=false initially", () => {
-    const { result } = setup(5000);
-    expect(result.current[0]).toBe(false);
+  describe('initial state', () => {
+    test('returns fired=false on mount', () => {
+      const { result } = setup(5000);
+      expect(result.current[0]).toBe(false);
+    });
   });
 
-  test("sets up event listeners on mount", () => {
-    const addSpy = vi.spyOn(window, "addEventListener");
-    setup(5000);
+  // ─── Event listeners ─────────────────────────────────────────────────────────
 
-    allEvents.forEach((e) => {
-      expect(addSpy).toHaveBeenCalledWith(e, expect.any(Function), {
-        passive: true,
+  describe('event listeners', () => {
+    test('attaches passive listeners for all tracked events on mount', () => {
+      const addSpy = vi.spyOn(window, 'addEventListener');
+      setup(5000);
+
+      TRACKED_EVENTS.forEach((event) => {
+        expect(addSpy).toHaveBeenCalledWith(event, expect.any(Function), { passive: true });
       });
     });
+
+    test('does not re-attach listeners after fired=true', () => {
+      const addSpy = vi.spyOn(window, 'addEventListener');
+      const { result, rerender } = setup(2000);
+
+      act(() => result.current[1](true));
+      rerender();
+
+      expect(addSpy).toHaveBeenCalledTimes(TRACKED_EVENTS.length); // initial mount only
+    });
   });
 
-  test("starts timer on mount and fires after ms", () => {
-    const { result } = setup(2000);
+  // ─── Timer ───────────────────────────────────────────────────────────────────
 
-    expect(result.current[0]).toBe(false);
+  describe('timer', () => {
+    test('fires after the inactivity period elapses', () => {
+      const { result } = setup(2000);
 
-    act(() => {
-      vi.advanceTimersByTime(1999);
+      act(() => vi.advanceTimersByTime(1999));
+      expect(result.current[0]).toBe(false);
+
+      act(() => vi.advanceTimersByTime(1));
+      expect(result.current[0]).toBe(true);
     });
-
-    expect(result.current[0]).toBe(false);
-
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
-
-    expect(result.current[0]).toBe(true);
   });
 
-  test("reset is called on user activity and delays firing", () => {
-    const { result } = setup(3000);
+  // ─── onOpenChange callback ────────────────────────────────────────────────────
 
-    expect(result.current[0]).toBe(false);
+  describe('onOpenChange callback', () => {
+    test('calls onOpenChange(true) when inactivity period elapses', () => {
+      const onOpenChange = vi.fn();
+      setup(2000, onOpenChange);
 
-    // Let 2000ms pass
-    act(() => vi.advanceTimersByTime(2000));
+      act(() => vi.advanceTimersByTime(2000));
 
-    // Trigger event to reset timer
-    act(() => {
-      window.dispatchEvent(new Event("mousemove"));
+      expect(onOpenChange).toHaveBeenCalledWith(true);
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
     });
 
-    // Should NOT fire at 3000ms (original start)
-    act(() => vi.advanceTimersByTime(1500));
-    expect(result.current[0]).toBe(false);
+    test('does not call onOpenChange before inactivity period elapses', () => {
+      const onOpenChange = vi.fn();
+      setup(2000, onOpenChange);
 
-    // Should fire after full new interval
-    act(() => vi.advanceTimersByTime(1500));
-    expect(result.current[0]).toBe(true);
+      act(() => vi.advanceTimersByTime(1999));
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
   });
 
-  test("cleanup removes all event listeners and clears timer", () => {
-    const removeSpy = vi.spyOn(window, "removeEventListener");
-    const clearSpy = vi.spyOn(window, "clearTimeout");
+  // ─── Activity reset ───────────────────────────────────────────────────────────
 
-    const { unmount } = setup(4000);
-    unmount();
+  describe('activity reset', () => {
+    test('resets the timer when user activity is detected', () => {
+      const { result } = setup(3000);
 
-    allEvents.forEach((e) => {
-      expect(removeSpy).toHaveBeenCalledWith(e, expect.any(Function));
+      act(() => vi.advanceTimersByTime(2000));
+
+      act(() => window.dispatchEvent(new Event('mousemove')));
+
+      // Should NOT fire at original 3000ms mark
+      act(() => vi.advanceTimersByTime(1500));
+      expect(result.current[0]).toBe(false);
+
+      // Should fire after a full new interval from the reset
+      act(() => vi.advanceTimersByTime(1500));
+      expect(result.current[0]).toBe(true);
+    });
+  });
+
+  // ─── Manual setter ────────────────────────────────────────────────────────────
+
+  describe('manual setter', () => {
+    test('setFired can immediately set fired=true', () => {
+      const clearSpy = vi.spyOn(window, 'clearTimeout');
+      const { result } = setup(5000);
+
+      expect(result.current[0]).toBe(false);
+
+      act(() => result.current[1](true));
+
+      expect(result.current[0]).toBe(true);
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  // ─── Cleanup ─────────────────────────────────────────────────────────────────
+
+  describe('cleanup', () => {
+    test('removes all event listeners and clears the timer on unmount', () => {
+      const removeSpy = vi.spyOn(window, 'removeEventListener');
+      const clearSpy = vi.spyOn(window, 'clearTimeout');
+
+      const { unmount } = setup(4000);
+      unmount();
+
+      TRACKED_EVENTS.forEach((event) => {
+        expect(removeSpy).toHaveBeenCalledWith(event, expect.any(Function));
+      });
+      expect(clearSpy).toHaveBeenCalled();
     });
 
-    expect(clearSpy).toHaveBeenCalled();
-  });
+    test('does not call onOpenChange after unmount', () => {
+      const onOpenChange = vi.fn();
+      const { unmount } = setup(500, onOpenChange);
 
-  test("does not reattach listeners when fired=true", () => {
-    const addSpy = vi.spyOn(window, "addEventListener");
+      unmount();
+      act(() => vi.advanceTimersByTime(500));
 
-    const { result, rerender } = setup(2000);
-
-    // Force fired = true
-    act(() => {
-      result.current[1](true);
+      expect(onOpenChange).not.toHaveBeenCalled();
     });
-
-    rerender();
-
-    // Should not re-add listeners when fired
-    expect(addSpy).toHaveBeenCalledTimes(allEvents.length); // Only initial mount
-  });
-
-  test("manually setting fired=true stops inactivity tracking immediately", () => {
-    const clearSpy = vi.spyOn(window, "clearTimeout");
-    const { result } = setup(5000);
-
-    expect(result.current[0]).toBe(false);
-
-    act(() => result.current[1](true));
-
-    expect(result.current[0]).toBe(true);
-    expect(clearSpy).toHaveBeenCalled();
   });
 });

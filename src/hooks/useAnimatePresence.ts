@@ -1,4 +1,4 @@
-import React from "react";
+import { useState, useRef, useEffect } from "react";
 
 export function useAnimatePresence({
   open,
@@ -9,16 +9,19 @@ export function useAnimatePresence({
   animationIn: string;
   animationOut: string;
 }) {
-  const [isMounted, setIsMounted] = React.useState(open);
-  const [animationClass, setAnimationClass] = React.useState("");
+  const [isMounted, setIsMounted] = useState(open);
+  const [animationClass, setAnimationClass] = useState(open ? animationIn : "");
+  const prevOpenRef = useRef(open);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       setIsMounted(true);
       setAnimationClass(animationIn);
-    } else {
+    } else if (prevOpenRef.current !== open) {
+      // Only play exit animation when transitioning from open → closed
       setAnimationClass(animationOut);
     }
+    prevOpenRef.current = open;
   }, [open, animationIn, animationOut]);
 
   const handleAnimationEnd = () => {

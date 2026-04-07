@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 
-type Options = { topZonePx?: number; delayMs?: number; once?: boolean };
+type Options = { topZonePx?: number; delayMs?: number; once?: boolean, onOpenChange: (value: boolean) => void };
 
-export function useExitIntentTrigger(opts: Options = {}) {
+export function useExitTrigger(opts: Options = {
+  onOpenChange: (_value: boolean) => {}
+}) {
   const { topZonePx = 50, delayMs = 0, once = true } = opts;
   const [fired, setFired] = useState(false);
 
@@ -14,9 +16,13 @@ export function useExitIntentTrigger(opts: Options = {}) {
       if (!e.relatedTarget && e.clientY <= topZonePx) {
         if (delayMs) {
           window.clearTimeout(timer);
-          timer = window.setTimeout(() => setFired(true), delayMs);
+          timer = window.setTimeout(() => {
+            setFired(true);
+            opts.onOpenChange(true);
+          }, delayMs);
         } else {
           setFired(true);
+          opts.onOpenChange(true);
         }
       }
     }

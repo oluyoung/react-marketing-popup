@@ -1,189 +1,208 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
-import { renderHook, act } from "@testing-library/react";
-import { useFocusTrap } from "../../hooks/useFocusTrap";
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, act } from '@testing-library/react';
+import React from 'react';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
-describe("useFocusTrap", () => {
+// ─── Test component helpers ───────────────────────────────────────────────────
+
+function FocusTrapContainer({
+  active,
+  children,
+}: {
+  active: boolean;
+  children?: React.ReactNode;
+}) {
+  const ref = useFocusTrap<HTMLDivElement>(active);
+  return React.createElement('div', { ref, tabIndex: -1, 'data-testid': 'container' }, children);
+}
+
+const pressTab = (shiftKey = false) => {
+  document.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true })
+  );
+};
+
+const pressKey = (key: string) => {
+  document.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true })
+  );
+};
+
+describe('useFocusTrap', () => {
   let addEventListenerSpy: ReturnType<typeof vi.spyOn>;
   let removeEventListenerSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    addEventListenerSpy = vi.spyOn(document, "addEventListener");
-    removeEventListenerSpy = vi.spyOn(document, "removeEventListener");
+    addEventListenerSpy = vi.spyOn(document, 'addEventListener');
+    removeEventListenerSpy = vi.spyOn(document, 'removeEventListener');
   });
 
   afterEach(() => {
     vi.clearAllMocks();
+    document.body.innerHTML = '';
   });
 
-  const setup = (active: boolean) => {
-    return renderHook(() => useFocusTrap<HTMLDivElement>(active));
-  };
+  // ─── Setup ───────────────────────────────────────────────────────────────────
 
-  const createContainer = (children: HTMLElement[] = []) => {
-    const container = document.createElement("div");
-    container.tabIndex = -1; // to allow focus fallback
-    children.forEach((c) => container.appendChild(c));
-    document.body.appendChild(container);
-    return container;
-  };
+  describe('setup', () => {
+    test('returns a ref object', () => {
+      const refCapture = { current: null as React.RefObject<HTMLDivElement> | null };
 
-  const pressTab = (shiftKey = false) => {
-    const event = new KeyboardEvent("keydown", {
-      key: "Tab",
-      shiftKey,
-      bubbles: true
+      function RefCapture({ active }: { active: boolean }) {
+        const ref = useFocusTrap<HTMLDivElement>(active);
+        refCapture.current = ref;
+        return React.createElement('div', { ref, tabIndex: -1 });
+      }
+
+      render(React.createElement(RefCapture, { active: false }));
+      expect(refCapture.current).toBeDefined();
+      expect(Object.prototype.hasOwnProperty.call(refCapture.current, 'current')).toBe(true);
     });
-    document.dispatchEvent(event);
-  };
 
-  const pressKey = (key: string) => {
-    const event = new KeyboardEvent("keydown", { key, bubbles: true });
-    document.dispatchEvent(event);
-  };
-
-  test("returns a ref", () => {
-    const { result } = setup(true);
-    expect(result.current).toBeDefined();
+    test('does not attach event listeners when active=false', () => {
+      render(
+        React.createElement(FocusTrapContainer, { active: false },
+          React.createElement('button', null, 'btn')
+        )
+      );
+      expect(addEventListenerSpy).not.toHaveBeenCalled();
+    });
   });
 
-  test("does nothing when active=false", () => {
-    const { result } = setup(false);
+  // ─── Initial focus ────────────────────────────────────────────────────────────
 
-    const container = createContainer();
-    result.current.current = container;
+  describe('initial focus', () => {
+    test('focuses first focusable element when active=true', () => {
+      const { getByText } = render(
+        React.createElement(FocusTrapContainer, { active: true },
+          React.createElement('button', null, 'First'),
+          React.createElement('button', null, 'Second')
+        )
+      );
+      expect(document.activeElement).toBe(getByText('First'));
+      expect(addEventListenerSpy).toHaveBeenCalledWith('keydown', expect.any(Function));
+    });
 
-    expect(addEventListenerSpy).not.toHaveBeenCalled();
-    expect(removeEventListenerSpy).not.toHaveBeenCalled();
+    test('falls back to container focus when no focusable elements exist', () => {
+      const { getByTestId } = render(
+        React.createElement(FocusTrapContainer, { active: true })
+      );
+      expect(document.activeElement).toBe(getByTestId('container'));
+    });
   });
 
-  test("focuses first focusable element when active=true", () => {
-    const { result } = setup(true);
+  // ─── Keyboard navigation ──────────────────────────────────────────────────────
 
-    const btn1 = document.createElement("button");
-    const btn2 = document.createElement("button");
-    const container = createContainer([btn1, btn2]);
+  describe('keyboard navigation', () => {
+    test('shift+tab on first element wraps focus to last', () => {
+      const { getByText } = render(
+        React.createElement(FocusTrapContainer, { active: true },
+          React.createElement('button', null, 'First'),
+          React.createElement('button', null, 'Middle'),
+          React.createElement('button', null, 'Last')
+        )
+      );
 
-    result.current.current = container;
+      const first = getByText('First');
+      const last = getByText('Last');
 
-    // Mount effect
-    act(() => {});
+      expect(document.activeElement).toBe(first);
 
-    expect(document.activeElement).toBe(btn1);
-    expect(addEventListenerSpy).toHaveBeenCalled();
+      act(() => pressTab(true));
+
+      expect(document.activeElement).toBe(last);
+    });
+
+    test('tab on last element wraps focus to first', () => {
+      const { getByText } = render(
+        React.createElement(FocusTrapContainer, { active: true },
+          React.createElement('button', null, 'First'),
+          React.createElement('button', null, 'Middle'),
+          React.createElement('button', null, 'Last')
+        )
+      );
+
+      const first = getByText('First');
+      const last = getByText('Last');
+
+      act(() => last.focus());
+      expect(document.activeElement).toBe(last);
+
+      act(() => pressTab(false));
+
+      expect(document.activeElement).toBe(first);
+    });
+
+    test('escape key does not change focus', () => {
+      const { getByText } = render(
+        React.createElement(FocusTrapContainer, { active: true },
+          React.createElement('button', null, 'Only')
+        )
+      );
+
+      const btn = getByText('Only');
+      expect(document.activeElement).toBe(btn);
+
+      act(() => pressKey('Escape'));
+
+      expect(document.activeElement).toBe(btn);
+    });
+
+    test('non-Tab key does not change focus', () => {
+      const { getByText } = render(
+        React.createElement(FocusTrapContainer, { active: true },
+          React.createElement('button', null, 'Only')
+        )
+      );
+
+      const btn = getByText('Only');
+      expect(document.activeElement).toBe(btn);
+
+      act(() => pressKey('Enter'));
+
+      expect(document.activeElement).toBe(btn);
+    });
   });
 
-  test("falls back to container if no focusable elements exist", () => {
-    const { result } = setup(true);
+  // ─── Cleanup ─────────────────────────────────────────────────────────────────
 
-    const container = createContainer([]);
-    result.current.current = container;
+  describe('cleanup', () => {
+    test('restores previously focused element on unmount', () => {
+      const prev = document.createElement('button');
+      document.body.appendChild(prev);
+      prev.focus();
+      expect(document.activeElement).toBe(prev);
 
-    act(() => {});
+      const { getByText, unmount } = render(
+        React.createElement(FocusTrapContainer, { active: true },
+          React.createElement('button', null, 'Trap')
+        )
+      );
 
-    expect(document.activeElement).toBe(container);
-  });
+      expect(document.activeElement).toBe(getByText('Trap'));
 
-  test("shift+tab on first loops focus to last", () => {
-    const { result } = setup(true);
+      unmount();
 
-    const first = document.createElement("button");
-    const middle = document.createElement("button");
-    const last = document.createElement("button");
+      expect(removeEventListenerSpy).toHaveBeenCalled();
+      expect(document.activeElement).toBe(prev);
+    });
 
-    const container = createContainer([first, middle, last]);
-    result.current.current = container;
+    test('removes event listener when active changes to false', () => {
+      const { rerender } = render(
+        React.createElement(FocusTrapContainer, { active: true },
+          React.createElement('button', null, 'btn')
+        )
+      );
 
-    act(() => {});
+      expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
 
-    // Ensure first is focused
-    expect(document.activeElement).toBe(first);
+      rerender(
+        React.createElement(FocusTrapContainer, { active: false },
+          React.createElement('button', null, 'btn')
+        )
+      );
 
-    // Press shift+tab
-    act(() => pressTab(true));
-
-    expect(document.activeElement).toBe(last);
-  });
-
-  test("tab on last loops focus to first", () => {
-    const { result } = setup(true);
-
-    const first = document.createElement("button");
-    const middle = document.createElement("button");
-    const last = document.createElement("button");
-
-    const container = createContainer([first, middle, last]);
-    result.current.current = container;
-
-    act(() => {});
-
-    // Move focus manually to last
-    act(() => last.focus());
-    expect(document.activeElement).toBe(last);
-
-    act(() => pressTab(false));
-
-    expect(document.activeElement).toBe(first);
-  });
-
-  test("escape key does not interfere or loop focus", () => {
-    const { result } = setup(true);
-
-    const btn1 = document.createElement("button");
-    const container = createContainer([btn1]);
-
-    result.current.current = container;
-
-    act(() => {});
-
-    expect(document.activeElement).toBe(btn1);
-
-    act(() => pressKey("Escape"));
-
-    // Should NOT change focus
-    expect(document.activeElement).toBe(btn1);
-  });
-
-  test("restores previous active element on cleanup", () => {
-    const prev = document.createElement("button");
-    document.body.appendChild(prev);
-    prev.focus();
-
-    expect(document.activeElement).toBe(prev);
-
-    const { result, unmount } = setup(true);
-
-    const btn = document.createElement("button");
-    const container = createContainer([btn]);
-
-    result.current.current = container;
-
-    act(() => {});
-
-    expect(document.activeElement).toBe(btn);
-
-    unmount();
-
-    expect(removeEventListenerSpy).toHaveBeenCalled();
-    expect(document.activeElement).toBe(prev);
-  });
-
-  test("effect re-runs when active changes", () => {
-    const { result, rerender } = renderHook(
-      (p: { active: boolean }) => useFocusTrap<HTMLDivElement>(p.active),
-      { initialProps: { active: true } }
-    );
-
-    const btn = document.createElement("button");
-    const container = createContainer([btn]);
-
-    result.current.current = container;
-
-    act(() => {});
-
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
-
-    rerender({ active: false });
-
-    expect(removeEventListenerSpy).toHaveBeenCalledTimes(1);
+      expect(removeEventListenerSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -8,6 +8,8 @@ A lightweight, framework-agnostic **React UX library** for high-converting popou
 
 Perfect for marketing teams, e-commerce flows, onboarding funnels, exit-intent modals, upsells, and announcements.
 
+This library uses [animate.css](https://animate.style) for animations. it is a powerful CSS-only animation library and has been bundled with only the needed animations keeping it minimal.
+
 Demo site: https://oluyoung.github.io/marketing-popups
 
 Storybook demo: https://oluyoung.github.io/react-marketing-popups
@@ -76,68 +78,52 @@ All components also accept `className` props (`containerClassName`, `contentClas
 
 # Quick Start
 
-#### With persistence
+#### Without persistence
+
+Pass `onOpenChange` directly to a trigger hook — it calls `setOpen(true)` when the trigger fires.
 
 ```tsx
-import { useEffect, useState } from "react";
-import { Popout, useTimerTrigger, usePersistence } from "react-marketing-popups";
+import { useState } from "react";
+import { Popout, useTimerTrigger } from "react-marketing-popups";
 
-export default function Example() {
+export function Example() {
   const [open, setOpen] = useState(false);
-  const [ok, setOk] = useState(false);
-  const [fired] = useTimerTrigger();
-  const { hasSeen, markSeen } = usePersistence('popout-test');
-
-  useEffect(() => {
-    if (fired && !hasSeen()) setOpen(true);
-    if (ok) markSeen();
-    if (fired && !open) markSeen();
-  }, [fired, ok]);
+  useTimerTrigger({ ms: 3000, onOpenChange: setOpen });
 
   return (
-    <Popout
-      id="popout-test"
-      open={open}
-      onOpenChange={(val) => setOpen(val)}
-    >
+    <Popout id="popout-test" open={open} onOpenChange={setOpen}>
       <div style={{ padding: 20 }}>
         <h4>Special Offer: 10% Off Today Only!</h4>
-        <button onClick={() => setOk(true)}>Claim offer</button>
       </div>
     </Popout>
   );
 }
 ```
 
-#### Without persistence
+#### With persistence
+
+Use `useTriggerPersistence` to track whether the popup has been seen. Gate the `open` prop with `hasSeen()` so the popup only shows once per user.
 
 ```tsx
-import { useEffect, useState } from "react";
-import { Popout, useTimerTrigger } from "react-marketing-popups";
+import { useState } from "react";
+import { Popout, useTimerTrigger, useTriggerPersistence } from "react-marketing-popups";
 
-export function Example() {
+export default function Example() {
   const [open, setOpen] = useState(false);
   const [ok, setOk] = useState(false);
-  const [fired] = useTimerTrigger();
-
-  useEffect(() => {
-    if (fired && !open) setOpen(true);
-    if (ok) setOpen(false);
-  }, [fired, ok]);
+  const [fired] = useTimerTrigger({ ms: 3000, onOpenChange: setOpen });
+  const { hasSeen } = useTriggerPersistence({ id: 'popout-test', fired, isOk: ok, open });
 
   return (
     <Popout
       id="popout-test"
-      open={fired && open}
-      onOpenChange={(val) => {
-        setOpen(val)
-      }}
+      open={open && !hasSeen()}
+      onOpenChange={setOpen}
+      isOk={ok}
+      closeOnOk
     >
       <div style={{ padding: 20 }}>
-        <h4>
-
-        Special Offer: 10% Off Today Only!
-        </h4>
+        <h4>Special Offer: 10% Off Today Only!</h4>
         <button onClick={() => setOk(true)}>Claim offer</button>
       </div>
     </Popout>
@@ -286,27 +272,28 @@ import { SlideIn } from "react-marketing-popups";
 
 # Hooks
 
-Standalone hooks exported for building custom trigger flows.
+Trigger hooks call `onOpenChange(true)` when they fire, directly setting your `open` state. Combine them with `useTriggerPersistence` to prevent re-showing after the user has already seen or engaged with the popup.
 
 ---
 
-## `useTimerTrigger(ms?, enabled?)`
+## `useTimerTrigger({ ms?, onOpenChange? })`
 
-Fires once after a delay.
+Fires once after a delay, calling `onOpenChange(true)`.
 
 | Arg | Type | Description | Default |
 | --- | --- | --- | --- |
 | `ms` | `number` | Delay before firing | `3000` |
-| `enabled` | `boolean` | Whether the timer should run | `true` |
+| `onOpenChange` | `(value: boolean) => void` | Called with `true` when timer fires | no-op |
+
+Returns `[fired, setFired]`.
 
 ```tsx
 import { useState } from "react";
-import { Popout, useTimerTrigger, useFiredPersistence } from "react-marketing-popups";
+import { Popout, useTimerTrigger } from "react-marketing-popups";
 
 export default function MyTimerPopout() {
   const [open, setOpen] = useState(false);
-  const [fired] = useTimerTrigger(4000);
-  useFiredPersistence({ id: "popout-timer", fired, open, onOpenChange: setOpen });
+  useTimerTrigger({ ms: 4000, onOpenChange: setOpen });
 
   return (
     <Popout id="popout-timer" open={open} onOpenChange={setOpen}>
@@ -320,22 +307,24 @@ export default function MyTimerPopout() {
 
 ---
 
-## `useScrollTrigger(percent?)`
+## `useScrollTrigger({ percent?, onOpenChange? })`
 
-Fires when the user scrolls past a percentage of the page.
+Fires when the user scrolls past a percentage of the page, calling `onOpenChange(true)`.
 
 | Arg | Type | Description | Default |
 | --- | --- | --- | --- |
 | `percent` | `number` | Scroll depth threshold | `50` |
+| `onOpenChange` | `(value: boolean) => void` | Called with `true` when threshold is crossed | no-op |
+
+Returns `[fired, setFired]`.
 
 ```tsx
 import { useState } from "react";
-import { Popout, useScrollTrigger, useFiredPersistence } from "react-marketing-popups";
+import { Popout, useScrollTrigger } from "react-marketing-popups";
 
 export default function MyScrollPopout() {
   const [open, setOpen] = useState(false);
-  const [fired] = useScrollTrigger(50);
-  useFiredPersistence({ id: "popout-scroll", fired, open, onOpenChange: setOpen });
+  useScrollTrigger({ percent: 50, onOpenChange: setOpen });
 
   return (
     <Popout id="popout-scroll" open={open} onOpenChange={setOpen}>
@@ -349,22 +338,24 @@ export default function MyScrollPopout() {
 
 ---
 
-## `useInactivityTrigger(ms?)`
+## `useInactivityTrigger({ ms?, onOpenChange? })`
 
-Fires after the user is inactive for a given duration.
+Fires after the user is inactive for a given duration, calling `onOpenChange(true)`.
 
 | Arg | Type | Description | Default |
 | --- | --- | --- | --- |
 | `ms` | `number` | Inactivity duration before firing | `30000` |
+| `onOpenChange` | `(value: boolean) => void` | Called with `true` when inactivity is detected | no-op |
+
+Returns `[fired, setFired]`.
 
 ```tsx
 import { useState } from "react";
-import { Popout, useInactivityTrigger, useFiredPersistence } from "react-marketing-popups";
+import { Popout, useInactivityTrigger } from "react-marketing-popups";
 
 export default function MyInactivityPopout() {
   const [open, setOpen] = useState(false);
-  const [fired] = useInactivityTrigger(10000);
-  useFiredPersistence({ id: "popout-inactivity", fired, open, onOpenChange: setOpen });
+  useInactivityTrigger({ ms: 10000, onOpenChange: setOpen });
 
   return (
     <Popout id="popout-inactivity" open={open} onOpenChange={setOpen}>
@@ -378,18 +369,26 @@ export default function MyInactivityPopout() {
 
 ---
 
-## `useExitIntentTrigger()`
+## `useExitTrigger({ topZonePx?, delayMs?, once?, onOpenChange? })`
 
-Fires when the mouse moves toward the top edge of the viewport (exit intent).
+Fires when the mouse moves toward the top edge of the viewport (exit intent), calling `onOpenChange(true)`.
+
+| Arg | Type | Description | Default |
+| --- | --- | --- | --- |
+| `topZonePx` | `number` | Pixels from top edge that define the exit zone | `50` |
+| `delayMs` | `number` | Delay before firing after exit intent detected | `0` |
+| `once` | `boolean` | Fire only once | `true` |
+| `onOpenChange` | `(value: boolean) => void` | Called with `true` on exit intent | no-op |
+
+Returns `[fired, setFired]`.
 
 ```tsx
 import { useState } from "react";
-import { Popout, useExitIntentTrigger, useFiredPersistence } from "react-marketing-popups";
+import { Popout, useExitTrigger } from "react-marketing-popups";
 
 export default function MyExitPopout() {
   const [open, setOpen] = useState(false);
-  const [fired] = useExitIntentTrigger();
-  useFiredPersistence({ id: "popout-exit", fired, open, onOpenChange: setOpen });
+  useExitTrigger({ onOpenChange: setOpen });
 
   return (
     <Popout id="popout-exit" open={open} onOpenChange={setOpen}>
@@ -403,28 +402,36 @@ export default function MyExitPopout() {
 
 ---
 
-## `useFiredPersistence({ id, fired, open, onOpenChange, isOk? })`
+## `useTriggerPersistence({ id, fired, open, isOk? })`
 
-Combines trigger state with persistence in one hook — opens the component when `fired` and it hasn't been seen, then marks it as seen on close or when `isOk` is set.
+Tracks whether a triggered popup has been seen. Returns `hasSeen()` which you gate your `open` prop with — the popup will not reappear once the user has seen or engaged with it.
+
+Marks as seen when:
+- `isOk` becomes `true` (user completed desired action)
+- `fired && !open` (popup was closed after the trigger fired)
 
 | Prop | Type | Description |
 | --- | --- | --- |
 | `id` | `string` | Unique persistence key |
 | `fired` | `boolean` | Trigger fired state from a trigger hook |
 | `open` | `boolean` | Current open state |
-| `onOpenChange` | `(value: boolean) => void` | Open state setter |
 | `isOk` | `boolean` | Marks as seen when the user completes the desired action |
 
+Returns `{ hasSeen, markSeen, clear }`.
+
 ```tsx
-const [fired] = useTimerTrigger(3000);
-useFiredPersistence({ id: "my-popout", fired, open, onOpenChange: setOpen });
+const [fired] = useTimerTrigger({ ms: 3000, onOpenChange: setOpen });
+const { hasSeen } = useTriggerPersistence({ id: 'my-popout', fired, open, isOk: ok });
+
+// Gate open with hasSeen():
+<Popout open={open && !hasSeen()} ...>
 ```
 
 ---
 
 ## `usePersistence(key)`
 
-`localStorage`-backed helper for tracking whether a component has been seen.
+`localStorage`-backed helper for tracking whether a component has been seen. Use this when you need full manual control over persistence (e.g. in a `CorePersistenceView` pattern with a button-triggered popup).
 
 | Arg | Type | Description |
 | --- | --- | --- |
@@ -440,6 +447,13 @@ useFiredPersistence({ id: "my-popout", fired, open, onOpenChange: setOpen });
 
 ```tsx
 const { hasSeen, markSeen, clear } = usePersistence("banner-offer");
+
+// Use in a manually-triggered component:
+<Banner
+  open={open && !hasSeen()}
+  onOpenChange={setOpen}
+  onClose={markSeen}
+>
 ```
 
 ---

@@ -1,124 +1,99 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
-import { usePersistence } from "../../hooks/usePersistence";
+import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { usePersistence } from '../../hooks/usePersistence';
 
-describe("usePersistence", () => {
+describe('usePersistence', () => {
   let storageGetSpy: ReturnType<typeof vi.spyOn>;
   let storageSetSpy: ReturnType<typeof vi.spyOn>;
   let storageRemoveSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    // Mock localStorage
-    storageGetSpy = vi.spyOn(Storage.prototype, "getItem");
-    storageSetSpy = vi.spyOn(Storage.prototype, "setItem");
-    storageRemoveSpy = vi.spyOn(Storage.prototype, "removeItem");
-
-    storageGetSpy.mockReset();
-    storageSetSpy.mockReset();
-    storageRemoveSpy.mockReset();
-
-    storageGetSpy.mockImplementation(() => null);
-    storageSetSpy.mockImplementation(() => {});
-    storageRemoveSpy.mockImplementation(() => {});
+    storageGetSpy = vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+    storageSetSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {});
+    storageRemoveSpy = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {});
   });
 
-  const setup = (key = "test-key") => renderHook(() => usePersistence(key));
+  const setup = (key = 'test-key') => renderHook(() => usePersistence(key));
 
-  // --------------------------
-  // hasSeen()
-  // --------------------------
-  test("hasSeen returns false when key is not set", () => {
-    const { result } = setup("my-key");
+  // ─── hasSeen ─────────────────────────────────────────────────────────────────
 
-    storageGetSpy.mockReturnValueOnce(null);
-
-    expect(result.current.hasSeen()).toBe(false);
-    expect(storageGetSpy).toHaveBeenCalledWith("my-key");
-  });
-
-  test("hasSeen returns true when localStorage value is '1'", () => {
-    const { result } = setup("seen-key");
-
-    storageGetSpy.mockReturnValueOnce("1");
-
-    expect(result.current.hasSeen()).toBe(true);
-    expect(storageGetSpy).toHaveBeenCalledWith("seen-key");
-  });
-
-  test("hasSeen returns false if localStorage throws", () => {
-    const { result } = setup("error-key");
-
-    storageGetSpy.mockImplementationOnce(() => {
-      throw new Error("localStorage failure");
+  describe('hasSeen', () => {
+    test('returns false when key is not set in localStorage', () => {
+      const { result } = setup('my-key');
+      storageGetSpy.mockReturnValueOnce(null);
+      expect(result.current.hasSeen()).toBe(false);
+      expect(storageGetSpy).toHaveBeenCalledWith('my-key');
     });
 
-    expect(result.current.hasSeen()).toBe(false);
-  });
-
-  // --------------------------
-  // markSeen()
-  // --------------------------
-  test("markSeen sets localStorage to '1' for the key", () => {
-    const { result } = setup("mark-key");
-
-    act(() => {
-      result.current.markSeen();
+    test('returns true when localStorage value is "1"', () => {
+      const { result } = setup('seen-key');
+      storageGetSpy.mockReturnValueOnce('1');
+      expect(result.current.hasSeen()).toBe(true);
+      expect(storageGetSpy).toHaveBeenCalledWith('seen-key');
     });
 
-    expect(storageSetSpy).toHaveBeenCalledWith("mark-key", "1");
+    test('returns false when localStorage throws', () => {
+      const { result } = setup('error-key');
+      storageGetSpy.mockImplementationOnce(() => {
+        throw new Error('localStorage failure');
+      });
+      expect(result.current.hasSeen()).toBe(false);
+    });
   });
 
-  test("markSeen throws an error if localStorage.setItem fails", () => {
-    const { result } = setup("mark-fail");
+  // ─── markSeen ────────────────────────────────────────────────────────────────
 
-    storageSetSpy.mockImplementationOnce(() => {
-      throw new Error("setItem fail");
+  describe('markSeen', () => {
+    test('sets localStorage to "1" for the key', () => {
+      const { result } = setup('mark-key');
+      act(() => {
+        result.current.markSeen();
+      });
+      expect(storageSetSpy).toHaveBeenCalledWith('mark-key', '1');
     });
 
-    expect(() => result.current.markSeen()).toThrow(
-      "Could not set item please refresh"
-    );
+    test('throws a user-friendly error when localStorage.setItem fails', () => {
+      const { result } = setup('mark-fail');
+      storageSetSpy.mockImplementationOnce(() => {
+        throw new Error('setItem fail');
+      });
+      expect(() => result.current.markSeen()).toThrow('Could not set item please refresh');
+    });
   });
 
-  // --------------------------
-  // clear()
-  // --------------------------
-  test("clear removes key from localStorage", () => {
-    const { result } = setup("clear-key");
+  // ─── clear ───────────────────────────────────────────────────────────────────
 
-    act(() => {
-      result.current.clear();
+  describe('clear', () => {
+    test('removes the key from localStorage', () => {
+      const { result } = setup('clear-key');
+      act(() => {
+        result.current.clear();
+      });
+      expect(storageRemoveSpy).toHaveBeenCalledWith('clear-key');
     });
 
-    expect(storageRemoveSpy).toHaveBeenCalledWith("clear-key");
-  });
-
-  test("clear throws if localStorage.removeItem fails", () => {
-    const { result } = setup("clear-fail");
-
-    storageRemoveSpy.mockImplementationOnce(() => {
-      throw new Error("removeItem fail");
+    test('throws a user-friendly error when localStorage.removeItem fails', () => {
+      const { result } = setup('clear-fail');
+      storageRemoveSpy.mockImplementationOnce(() => {
+        throw new Error('removeItem fail');
+      });
+      expect(() => result.current.clear()).toThrow('Could not clear local storage');
     });
-
-    expect(() => result.current.clear()).toThrow(
-      "Could not clear local storage"
-    );
   });
 
-  // --------------------------
-  // Stable callbacks (useCallback)
-  // --------------------------
-  test("callbacks do not change identity between renders", () => {
-    const { result, rerender } = setup("stable");
+  // ─── Callback stability ───────────────────────────────────────────────────────
 
-    const originalHasSeen = result.current.hasSeen;
-    const originalMarkSeen = result.current.markSeen;
-    const originalClear = result.current.clear;
+  describe('callback stability', () => {
+    test('hasSeen, markSeen, and clear do not change identity between renders', () => {
+      const { result, rerender } = setup('stable');
 
-    rerender();
+      const { hasSeen, markSeen, clear } = result.current;
 
-    expect(result.current.hasSeen).toBe(originalHasSeen);
-    expect(result.current.markSeen).toBe(originalMarkSeen);
-    expect(result.current.clear).toBe(originalClear);
+      rerender();
+
+      expect(result.current.hasSeen).toBe(hasSeen);
+      expect(result.current.markSeen).toBe(markSeen);
+      expect(result.current.clear).toBe(clear);
+    });
   });
 });

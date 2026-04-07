@@ -1,8 +1,8 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
-import { useTimerTrigger } from "../../hooks/useTimerTrigger";
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { useTimerTrigger } from '../../hooks/useTimerTrigger';
 
-describe("useTimerTrigger", () => {
+describe('useTimerTrigger', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -12,76 +12,133 @@ describe("useTimerTrigger", () => {
     vi.useRealTimers();
   });
 
-  const setup = (ms?: number, enabled?: boolean) =>
-    renderHook(() => useTimerTrigger(ms, enabled));
+  const setup = (ms?: number, onOpenChange?: (v: boolean) => void) =>
+    renderHook(() => useTimerTrigger({ ms, onOpenChange }));
 
-  test("returns fired=false initially", () => {
-    const { result } = setup();
-    expect(result.current[0]).toBe(false);
+  // ─── Initial state ────────────────────────────────────────────────────────────
+
+  describe('initial state', () => {
+    test('returns fired=false before the timer elapses', () => {
+      const { result } = setup();
+      expect(result.current[0]).toBe(false);
+    });
   });
 
-  test("fires after default 3000ms", () => {
-    const { result } = setup();
+  // ─── Timer firing ─────────────────────────────────────────────────────────────
 
-    act(() => {
-      vi.advanceTimersByTime(3000);
+  describe('timer firing', () => {
+    test('fires after the default 3000ms', () => {
+      const { result } = setup();
+
+      act(() => vi.advanceTimersByTime(3000));
+
+      expect(result.current[0]).toBe(true);
     });
 
-    expect(result.current[0]).toBe(true);
+    test('fires after a custom duration', () => {
+      const { result } = setup(5000);
+
+      act(() => vi.advanceTimersByTime(4999));
+      expect(result.current[0]).toBe(false);
+
+      act(() => vi.advanceTimersByTime(1));
+      expect(result.current[0]).toBe(true);
+    });
+
+    test('does not fire when ms <= 0', () => {
+      const { result } = setup(0);
+
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(result.current[0]).toBe(false);
+    });
+
+    test('does not fire when ms is negative', () => {
+      const { result } = setup(-1);
+
+      act(() => vi.advanceTimersByTime(5000));
+
+      expect(result.current[0]).toBe(false);
+    });
   });
 
-  test("fires after custom time", () => {
-    const { result } = setup(5000);
+  // ─── onOpenChange callback ────────────────────────────────────────────────────
 
-    act(() => {
-      vi.advanceTimersByTime(4999);
-    });
-    expect(result.current[0]).toBe(false);
+  describe('onOpenChange callback', () => {
+    test('calls onOpenChange(true) when timer fires', () => {
+      const onOpenChange = vi.fn();
+      setup(1000, onOpenChange);
 
-    act(() => {
-      vi.advanceTimersByTime(1);
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(onOpenChange).toHaveBeenCalledWith(true);
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
     });
-    expect(result.current[0]).toBe(true);
+
+    test('does not call onOpenChange before timer elapses', () => {
+      const onOpenChange = vi.fn();
+      setup(2000, onOpenChange);
+
+      act(() => vi.advanceTimersByTime(1999));
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    test('does not call onOpenChange when ms <= 0', () => {
+      const onOpenChange = vi.fn();
+      setup(0, onOpenChange);
+
+      act(() => vi.advanceTimersByTime(5000));
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
   });
 
-  test("does not fire if enabled=false", () => {
-    const { result } = setup(3000, false);
+  // ─── Manual setter ────────────────────────────────────────────────────────────
 
-    act(() => {
-      vi.advanceTimersByTime(5000);
+  describe('manual setter', () => {
+    test('setFired can manually set fired=true before timer elapses', () => {
+      const { result } = setup();
+
+      act(() => result.current[1](true));
+
+      expect(result.current[0]).toBe(true);
     });
 
-    expect(result.current[0]).toBe(false);
+    test('does not fire timer again after manually setting fired=true', () => {
+      const onOpenChange = vi.fn();
+      const { result } = setup(1000, onOpenChange);
+
+      act(() => result.current[1](true));
+      onOpenChange.mockClear();
+
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(onOpenChange).not.toHaveBeenCalled();
+    });
   });
 
-  test("does not fire if ms <= 0", () => {
-    const { result } = setup(0);
+  // ─── Cleanup ─────────────────────────────────────────────────────────────────
 
-    act(() => {
-      vi.advanceTimersByTime(1000);
+  describe('cleanup', () => {
+    test('clears the timeout on unmount', () => {
+      const clearSpy = vi.spyOn(window, 'clearTimeout');
+
+      const { unmount } = setup(3000);
+      unmount();
+
+      expect(clearSpy).toHaveBeenCalled();
+      clearSpy.mockRestore();
     });
 
-    expect(result.current[0]).toBe(false);
-  });
+    test('does not call onOpenChange after unmount', () => {
+      const onOpenChange = vi.fn();
+      const { unmount } = setup(500, onOpenChange);
 
-  test("returns setter setFired to manually trigger", () => {
-    const { result } = setup();
+      unmount();
+      act(() => vi.advanceTimersByTime(500));
 
-    act(() => {
-      result.current[1](true);
+      expect(onOpenChange).not.toHaveBeenCalled();
     });
-
-    expect(result.current[0]).toBe(true);
-  });
-
-  test("clears timeout on unmount", () => {
-    const clearSpy = vi.spyOn(window, "clearTimeout");
-
-    const { unmount } = setup(3000);
-
-    unmount();
-
-    expect(clearSpy).toHaveBeenCalled();
-    clearSpy.mockRestore();
   });
 });

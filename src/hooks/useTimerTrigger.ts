@@ -1,15 +1,22 @@
 import { useEffect, useState } from "react";
 
-export function useTimerTrigger(ms = 3000, enabled = true) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function useTimerTrigger({
+  ms = 3000,
+  onOpenChange = (_value: boolean) => {},
+}) {
   const [fired, setFired] = useState(false);
-  
+
   useEffect(() => {
-    if (!enabled || fired || ms <= 0) return;
-  
-    const t = window.setTimeout(() => setFired(true), ms);
-  
+    if (fired || ms <= 0) return;
+
+    const t = window.setTimeout(() => {
+      setFired(true);
+      onOpenChange(true);
+    }, ms);
+
     return () => window.clearTimeout(t);
-  }, [ms, enabled, fired]);
-  
+  }, [ms, fired, onOpenChange]);
+
   return [fired, setFired] as const;
 }

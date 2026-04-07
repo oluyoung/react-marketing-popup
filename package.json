@@ -1,7 +1,7 @@
 {
   "name": "react-marketing-popups",
   "description": "Headless React Popout components and trigger hooks",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "Oluyoung <temi.olu@hotmail.com> (https://github.com/oluyoung)",
   "type": "module",
   "license": "ISC",
@@ -87,45 +87,37 @@
       "import": "./dist/components/Banner/index.js",
       "require": "./dist/components/Banner/index.cjs"
     },
-    "./Banner/Banner": {
-      "import": "./dist/components/Banner/Banner.js",
-      "require": "./dist/components/Banner/Banner.cjs"
-    },
-    "./Banner/BanneWithTrigger": {
-      "import": "./dist/components/Banner/BanneWithTrigger.js",
-      "require": "./dist/components/Banner/BanneWithTrigger.cjs"
-    },
-    "./Banner/BannerByTimer": {
-      "import": "./dist/components/Banner/BannerByTimer.js",
-      "require": "./dist/components/Banner/BannerByTimer.cjs"
-    },
     "./Popout": {
       "import": "./dist/components/Popout/index.js",
       "require": "./dist/components/Popout/index.cjs"
-    },
-    "./Popout/Popout": {
-      "import": "./dist/components/Popout/Popout.js",
-      "require": "./dist/components/Popout/Popout.cjs"
-    },
-    "./Popout/PopoutByTimer": {
-      "import": "./dist/components/Popout/PopoutByTimer.js",
-      "require": "./dist/components/Popout/PopoutByTimer.cjs"
     },
     "./SlideIn": {
       "import": "./dist/components/SlideIn/index.js",
       "require": "./dist/components/SlideIn/index.cjs"
     },
-    "./SlideIn/SlideIn": {
-      "import": "./dist/components/SlideIn/SlideIn.js",
-      "require": "./dist/components/SlideIn/SlideIn.cjs"
-    },
-    "./SlideIn/SlideInByTimer": {
-      "import": "./dist/components/SlideIn/SlideInByTimer.js",
-      "require": "./dist/components/SlideIn/SlideInByTimer.cjs"
-    },
     "./hooks/useTimerTrigger": {
       "import": "./dist/hooks/useTimerTrigger.js",
       "require": "./dist/hooks/useTimerTrigger.cjs"
+    },
+    "./hooks/useInactivityTrigger": {
+      "import": "./dist/hooks/useInactivityTrigger.js",
+      "require": "./dist/hooks/useInactivityTrigger.cjs"
+    },
+    "./hooks/useScrollTrigger": {
+      "import": "./dist/hooks/useScrollTrigger.js",
+      "require": "./dist/hooks/useScrollTrigger.cjs"
+    },
+    "./hooks/useExitTrigger": {
+      "import": "./dist/hooks/useExitTrigger.js",
+      "require": "./dist/hooks/useExitTrigger.cjs"
+    },
+    "./hooks/useTriggerPersistence": {
+      "import": "./dist/hooks/useTriggerPersistence.js",
+      "require": "./dist/hooks/useTriggerPersistence.cjs"
+    },
+    "./hooks/usePersistence": {
+      "import": "./dist/hooks/usePersistence.js",
+      "require": "./dist/hooks/usePersistence.cjs"
     }
   }
 }

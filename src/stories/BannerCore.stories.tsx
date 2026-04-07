@@ -1,20 +1,14 @@
-/* eslint-disable react-hooks/rules-of-hooks */
-/* eslint-disable react-hooks/exhaustive-deps */
 import type { Meta, StoryObj } from '@storybook/react';
-import { useMemo, useState } from 'react';
-import { Banner } from '../components/Banner';
+import { Banner as BannerCore } from '../components/Banner';
 import { addDisableToProps } from './utils/add-disabled-to-props';
-import { BannerBottom } from '../templates/banner/Bottom';
-import { BannerLeft } from '../templates/banner/Left';
-import { BannerTop } from '../templates/banner/Top';
-import { BannerRight } from '../templates/banner/Right';
-import styles from './TriggerVIew.module.css';
+import { BannerContent } from './components/PopupsTriggerViews';
+import { CorePersistenceView, CoreView } from './components/PopupCoreViews';
 
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
-const meta: Meta<typeof Banner> = {
+const meta: Meta<typeof BannerCore> = {
   title: 'Banner',
-  component: Banner,
+  component: BannerCore,
   args: {
     open: false,
     position: 'bottom',
@@ -40,44 +34,29 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const BannerCore: Story = {
-  render: (args) => {
-    const [open, setOpen] = useState(false);
-    const [ok, setOk] = useState(false);
+export const Banner: Story = {
+  render: (args) => (
+    <CoreView
+      Component={BannerCore}
+      args={args}
+      id={`banner-${args.position}-${args.animation}`}
+      renderContent={({ setOk }) => (
+        <BannerContent position={args.position} handleOk={setOk} />
+      )}
+    />
+  ),
+};
 
-    const handleOk = () => setOk(true);
-
-    const Content = useMemo(() => {
-      switch (args.position) {
-        case 'top':
-          return <BannerTop onOk={handleOk} />
-        case 'right':
-          return <BannerRight onOk={handleOk} />
-        case 'left':
-          return <BannerLeft onOk={handleOk} />
-        case 'bottom':
-        default:
-          return <BannerBottom onOk={handleOk} />;
-      }
-    }, [args.position]);
-
-    return (
-      <div className={styles.container}>
-        <div className={styles.centerContent}>
-          <button onClick={() => { setOk(false); setOpen(true); }} className={styles.showMeBtn}>Show Me</button>
-        </div>
-
-        <Banner
-          {...args}
-          id={`banner-${args.position}-${args.animation}`}
-          open={open}
-          onOpenChange={setOpen}
-          isOk={ok}
-          closeOnOk
-        >
-          {Content}
-        </Banner>
-      </div>
-    );
-  },
+export const BannerWithPersistence: Story = {
+  render: (args) => (
+    <CorePersistenceView
+      Component={BannerCore}
+      args={args}
+      id={`banner-${args.position}-${args.animation}`}
+      persistenceKey="banner-persisted"
+      renderContent={({ setOk }) => (
+        <BannerContent position={args.position} handleOk={setOk} />
+      )}
+    />
+  ),
 };

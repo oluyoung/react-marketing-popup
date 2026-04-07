@@ -1,7 +1,8 @@
 .container {
-  background: linear-gradient(to right, #2563eb, #06b6d4);
+  background: #021A54;
   color: white;
   padding: 1rem 1.5rem;
+  font-family: 'Nunito Sans';
 }
 
 .content {

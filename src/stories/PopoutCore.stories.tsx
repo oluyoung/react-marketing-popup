@@ -1,16 +1,14 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import type { Meta, StoryObj } from '@storybook/react';
-import React from 'react';
-import { Popout } from '../components/Popout';
+import { Popout as PopoutCore } from '../components/Popout';
 import { addDisableToProps } from './utils/add-disabled-to-props';
 import { PopoutCenter } from '../templates/popout/Center';
-import styles from './TriggerVIew.module.css';
+import { CorePersistenceView, CoreView } from './components/PopupCoreViews';
 
 const disabledProps = ['open', 'onOpenChange', 'onClose', 'children', 'elemProps', 'triggerProps', 'trigger', 'isOk'];
 
-const meta: Meta<typeof Popout> = {
+const meta: Meta<typeof PopoutCore> = {
   title: 'Popout',
-  component: Popout,
+  component: PopoutCore,
   args: {
     duration: 300,
     animation: 'zoom',
@@ -31,28 +29,29 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const PopoutCore: Story = {
-  render: (args) => {
-    const [open, setOpen] = React.useState(false);
-    const [ok, setOk] = React.useState(false);
+export const Popout: Story = {
+  render: (args) => (
+    <CoreView
+      Component={PopoutCore}
+      args={args}
+      id={`popout-${args.animation}`}
+      renderContent={({ setOk }) => (
+        <PopoutCenter onOk={setOk} />
+      )}
+    />
+  ),
+};
 
-    return (
-      <div className={styles.container}>
-        <div className={styles.centerContent}>
-          <button onClick={() => { setOk(false); setOpen(true); }} className={styles.showMeBtn}>Show Me</button>
-        </div>
-
-        <Popout
-          {...args}
-          id={`popout-${args.animation}`}
-          open={open}
-          onOpenChange={setOpen}
-          isOk={ok}
-          closeOnOk
-        >
-          <PopoutCenter onOk={() => setOk(true)} />
-        </Popout>
-      </div>
-    );
-  },
+export const PopoutWithPersistence: Story = {
+  render: (args) => (
+    <CorePersistenceView
+      Component={PopoutCore}
+      args={args}
+      id={`popout-${args.animation}`}
+      persistenceKey="popout-persisted"
+      renderContent={({ setOk }) => (
+        <PopoutCenter onOk={setOk} />
+      )}
+    />
+  ),
 };

@@ -6,9 +6,9 @@ export const getInstruction = (trigger: string, triggerProps: any, component: st
     case "scroll":
       return `Scroll down the page by ${triggerProps.percent}% then the banner will appear`;
     case "exit":
-      return "Raise the cursor up to exit the window";
+      return "Raise the cursor and exit the window then the banner will appear";
     case "inactivity":
-      return `Stay inactive for ${triggerProps} milliseconds`;
+      return `Stay inactive for ${triggerProps.ms} milliseconds then the banner will appear`;
     default:
       return "React Marketing Popups: Banner";
   }

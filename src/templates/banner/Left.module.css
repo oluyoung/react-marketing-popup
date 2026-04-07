@@ -1,5 +1,5 @@
 .container {
-  background: linear-gradient(to bottom, #4f46e5, #9333ea, #ec4899);
+  background: #F13E93;
   color: white;
   height: 100%;
   display: flex;
@@ -9,6 +9,7 @@
   padding: 2rem;
   width: 320px;
   box-sizing: border-box;
+  font-family: 'Nunito Sans';
 }
 
 .content {

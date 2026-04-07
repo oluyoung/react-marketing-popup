@@ -1,111 +1,105 @@
-import { renderHook, act } from "@testing-library/react";
-import { describe, test, expect } from "vitest";
-import { useAnimatePresence } from "../../hooks/useAnimatePresence";
+import { renderHook, act } from '@testing-library/react';
+import { describe, test, expect } from 'vitest';
+import { useAnimatePresence } from '../../hooks/useAnimatePresence';
 
-describe("useAnimatePresence", () => {
-  const defaultProps = {
-    open: false,
-    animationIn: "fadeIn",
-    animationOut: "fadeOut"
-  };
+describe('useAnimatePresence', () => {
+  // ─── Initial state ────────────────────────────────────────────────────────────
 
-  const setup = (props = defaultProps) => {
-    return renderHook(() => useAnimatePresence(props));
-  };
-
-  test("should initialize with open=false and set isMounted=false, animationClass=''", () => {
-    const { result } = setup({
-      open: false,
-      animationIn: "zoomIn",
-      animationOut: "zoomOut"
+  describe('initial state', () => {
+    test('isMounted=false and animationClass="" when open=false', () => {
+      const { result } = renderHook(() =>
+        useAnimatePresence({ open: false, animationIn: 'fadeIn', animationOut: 'fadeOut' })
+      );
+      expect(result.current.isMounted).toBe(false);
+      expect(result.current.animationClass).toBe('');
     });
 
-    expect(result.current.isMounted).toBe(false);
-    expect(result.current.animationClass).toBe("");
-  });
-
-  test("should initialize with open=true and mount with animationIn", () => {
-    const { result } = setup({
-      open: true,
-      animationIn: "slideIn",
-      animationOut: "slideOut"
+    test('isMounted=true and animationClass=animationIn when open=true', () => {
+      const { result } = renderHook(() =>
+        useAnimatePresence({ open: true, animationIn: 'slideIn', animationOut: 'slideOut' })
+      );
+      expect(result.current.isMounted).toBe(true);
+      expect(result.current.animationClass).toBe('slideIn');
     });
 
-    // open=true triggers mounting
-    expect(result.current.isMounted).toBe(true);
-    expect(result.current.animationClass).toBe("slideIn");
+    test('exposes a handleAnimationEnd function', () => {
+      const { result } = renderHook(() =>
+        useAnimatePresence({ open: false, animationIn: 'fadeIn', animationOut: 'fadeOut' })
+      );
+      expect(typeof result.current.handleAnimationEnd).toBe('function');
+    });
   });
 
-  test("should apply animationIn when open switches false → true", () => {
-    const { result, rerender } = renderHook(
-      (props: any) => useAnimatePresence(props),
-      {
-        initialProps: { ...defaultProps, open: false }
-      }
-    );
+  // ─── Opening (false → true) ───────────────────────────────────────────────────
 
-    // Initial state
-    expect(result.current.isMounted).toBe(false);
-    expect(result.current.animationClass).toBe("");
+  describe('opening (open false → true)', () => {
+    test('mounts and applies animationIn when open switches to true', () => {
+      const { result, rerender } = renderHook(
+        (props: { open: boolean }) =>
+          useAnimatePresence({ ...props, animationIn: 'fadeIn', animationOut: 'fadeOut' }),
+        { initialProps: { open: false } }
+      );
 
-    // Switch to open=true
-    rerender({ ...defaultProps, open: true });
+      expect(result.current.isMounted).toBe(false);
+      expect(result.current.animationClass).toBe('');
 
-    expect(result.current.isMounted).toBe(true);
-    expect(result.current.animationClass).toBe("fadeIn");
+      rerender({ open: true });
+
+      expect(result.current.isMounted).toBe(true);
+      expect(result.current.animationClass).toBe('fadeIn');
+    });
   });
 
-  test("should apply animationOut when open switches true → false", () => {
-    const { result, rerender } = renderHook(
-      (props: any) => useAnimatePresence(props),
-      {
-        initialProps: { open: true, animationIn: "fadeIn", animationOut: "fadeOut" }
-      }
-    );
+  // ─── Closing (true → false) ───────────────────────────────────────────────────
 
-    // Initial
-    expect(result.current.animationClass).toBe("fadeIn");
-    expect(result.current.isMounted).toBe(true);
+  describe('closing (open true → false)', () => {
+    test('applies animationOut and stays mounted until animation ends', () => {
+      const { result, rerender } = renderHook(
+        (props: { open: boolean }) =>
+          useAnimatePresence({ ...props, animationIn: 'fadeIn', animationOut: 'fadeOut' }),
+        { initialProps: { open: true } }
+      );
 
-    // Switch to closed
-    rerender({ open: false, animationIn: "fadeIn", animationOut: "fadeOut" });
+      expect(result.current.isMounted).toBe(true);
+      expect(result.current.animationClass).toBe('fadeIn');
 
-    expect(result.current.animationClass).toBe("fadeOut");
-    expect(result.current.isMounted).toBe(true); // still mounted until animation end
+      rerender({ open: false });
+
+      expect(result.current.animationClass).toBe('fadeOut');
+      expect(result.current.isMounted).toBe(true); // stays mounted until animation ends
+    });
   });
 
-  test("handleAnimationEnd unmounts only when open=false", () => {
-    const { result, rerender } = renderHook(
-      (props: any) => useAnimatePresence(props),
-      {
-        initialProps: { open: true, animationIn: "fadeIn", animationOut: "fadeOut" }
-      }
-    );
+  // ─── handleAnimationEnd ───────────────────────────────────────────────────────
 
-    // Close component
-    rerender({ open: false, animationIn: "fadeIn", animationOut: "fadeOut" });
+  describe('handleAnimationEnd', () => {
+    test('unmounts when open=false and animation ends', () => {
+      const { result, rerender } = renderHook(
+        (props: { open: boolean }) =>
+          useAnimatePresence({ ...props, animationIn: 'fadeIn', animationOut: 'fadeOut' }),
+        { initialProps: { open: true } }
+      );
 
-    expect(result.current.isMounted).toBe(true);
+      rerender({ open: false });
+      expect(result.current.isMounted).toBe(true);
 
-    act(() => {
-      result.current.handleAnimationEnd();
+      act(() => {
+        result.current.handleAnimationEnd();
+      });
+
+      expect(result.current.isMounted).toBe(false);
     });
 
-    expect(result.current.isMounted).toBe(false);
-  });
+    test('does not unmount when open=true and animation ends', () => {
+      const { result } = renderHook(() =>
+        useAnimatePresence({ open: true, animationIn: 'fadeIn', animationOut: 'fadeOut' })
+      );
 
-  test("handleAnimationEnd does NOT unmount when open=true", () => {
-    const { result } = setup({
-      open: true,
-      animationIn: "fadeIn",
-      animationOut: "fadeOut"
+      act(() => {
+        result.current.handleAnimationEnd();
+      });
+
+      expect(result.current.isMounted).toBe(true);
     });
-
-    // open=true means animation end should NOT dismount
-    act(() => {
-      result.current.handleAnimationEnd();
-    });
-
-    expect(result.current.isMounted).toBe(true);
   });
 });

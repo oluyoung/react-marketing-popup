@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useInactivityTrigger(ms = 30000) {
+export function useInactivityTrigger({
+  ms = 30000,
+  onOpenChange = (_value: boolean) => {},
+}) {
   const [fired, setFired] = useState(false);
 
   const timerRef = useRef<number | null>(null);
 
   function reset() {
     if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setFired(true), ms);
+    timerRef.current = window.setTimeout(() => {
+      setFired(true);
+      onOpenChange(true);
+    }, ms);
   }
 
   useEffect(() => {

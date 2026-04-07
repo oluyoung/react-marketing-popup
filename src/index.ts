@@ -8,8 +8,8 @@ export type { SlideInProps } from "./components/SlideIn/SlideIn";
 export { SlideIn } from "./components/SlideIn/SlideIn";
 
 export { useTimerTrigger } from "./hooks/useTimerTrigger";
-export { useExitIntentTrigger } from "./hooks/useExitIntentTrigger";
+export { useExitTrigger } from "./hooks/useExitTrigger";
 export { useScrollTrigger } from "./hooks/useScrollTrigger";
 export { useInactivityTrigger } from "./hooks/useInactivityTrigger";
 export { usePersistence } from "./hooks/usePersistence";
-export { useFiredPersistence } from "./hooks/useFiredPersistence";
+export { useTriggerPersistence } from "./hooks/useTriggerPersistence";
