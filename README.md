@@ -1,34 +1,61 @@
+<div align="center">
+
 # react-marketing-popups
 
-[![NPM Version](https://img.shields.io/npm/v/react-marketing-popups.svg)](https://www.npmjs.com/package/react-marketing-popups)
-[![NPM Downloads](https://img.shields.io/npm/dm/react-marketing-popups.svg)](https://www.npmjs.com/package/react-marketing-popups)
-[![Bundle Size](https://img.shields.io/bundlephobia/minzip/react-marketing-popups.svg)](https://bundlephobia.com/package/react-marketing-popups)
+**Marketing popups for React without rebuilding triggers, animations and persistence.**
 
-A lightweight, framework-agnostic **React UX library** for high-converting popouts, banners, slide-ins, and timed/behaviour-based triggers.
+Create animated popouts, announcement banners and slide-in campaigns triggered by time, scroll depth, inactivity or exit intent.
 
-Perfect for marketing teams, e-commerce flows, onboarding funnels, exit-intent modals, upsells, and announcements.
+[Live Demo](https://oluyoung.github.io/marketing-popups/) · [Storybook](https://oluyoung.github.io/react-marketing-popups/) · [npm](https://www.npmjs.com/package/react-marketing-popups) · [Report a Bug](https://github.com/oluyoung/react-marketing-popups/issues/new) · [Request a Feature](https://github.com/oluyoung/react-marketing-popups/issues/new)
 
-This library uses [animate.css](https://animate.style) for animations. it is a powerful CSS-only animation library and has been bundled with only the needed animations keeping it minimal.
 
-Demo site: https://oluyoung.github.io/marketing-popups
 
-Storybook demo: https://oluyoung.github.io/react-marketing-popups
+</div>
 
----
+## Why this library?
 
-## Features
+Marketing experiences often begin with a modal and gradually turn into a custom system.
 
-- **Popouts (Modal)**
-- **Banners** (Full-width horizontal; full-height vertical)
-- **SlideIn panels** (Left and right)
-- **Persistence layer** (`localStorage`)
-- **Trigger Hooks**
-  - Timer
-  - Scroll
-  - Inactivity
-  - Exit Intent
+You install a modal or positioning library, then implement:
 
----
+* entrance and exit animations;
+* timer, scroll and exit-intent behaviour;
+* dismissal and conversion state;
+* `localStorage` persistence;
+* announcement banners and slide-ins;
+* campaign-specific styling.
+
+`react-marketing-popups` brings those pieces together in one React library while keeping your content, styling and open state under your control.
+
+Use it for:
+
+* newsletter and lead-capture forms;
+* product announcements;
+* limited-time offers and discounts;
+* exit-intent campaigns;
+* onboarding messages;
+* feature promotions;
+* upsells and cross-sells;
+* event and maintenance notices.
+
+## What is included?
+
+| Capability                          | Included                                   |
+| ----------------------------------- | ------------------------------------------ |
+| Centred modal popouts               | `Popout`                                   |
+| Top, bottom, left and right banners | `Banner`                                   |
+| Left and right slide-in panels      | `SlideIn`                                  |
+| Timed campaigns                     | `useTimerTrigger`                          |
+| Scroll-depth campaigns              | `useScrollTrigger`                         |
+| Inactivity campaigns                | `useInactivityTrigger`                     |
+| Exit-intent campaigns               | `useExitTrigger`                           |
+| “Show once” behaviour               | `useTriggerPersistence`                    |
+| Manual persistence control          | `usePersistence`                           |
+| Built-in animations                 | Fade, zoom, slide and bounce               |
+| Styling control                     | CSS imports, class names and element props |
+| TypeScript declarations             | Included                                   |
+| Component-level imports             | Included                                   |
+
 
 # Installation
 
@@ -40,155 +67,149 @@ yarn add react-marketing-popups
 
 ---
 
-# Styles
 
-Components ship with built-in styles. Import the CSS that matches what you use.
+## Quick start
 
-### All components
-
-```tsx
-import 'react-marketing-popups/style.css';
-```
-
-### Per-component (recommended for tree-shaking)
-
-Only load the CSS for the components you actually use:
-
-```tsx
-import 'react-marketing-popups/Banner/style.css';
-import 'react-marketing-popups/Popout/style.css';
-import 'react-marketing-popups/SlideIn/style.css';
-```
-
-Import these once at your app entry point (e.g. `main.tsx` or `_app.tsx`), before rendering any components.
-
-### Overriding styles
-
-Since you control where the CSS import sits in your own stylesheet cascade, you can override any style by placing your rules after the import:
-
-```tsx
-// main.tsx
-import 'react-marketing-popups/Popout/style.css';
-import './my-overrides.css'; // your rules win
-```
-
-All components also accept `className` props (`containerClassName`, `contentClassName`, etc.) for targeted overrides without touching global CSS.
-
----
-
-# Quick Start
-
-#### Without persistence
-
-Pass `onOpenChange` directly to a trigger hook — it calls `setOpen(true)` when the trigger fires.
+Display a marketing popout three seconds after the page loads:
 
 ```tsx
 import { useState } from "react";
-import { Popout, useTimerTrigger } from "react-marketing-popups";
+import {
+  Popout,
+  useTimerTrigger
+} from "react-marketing-popups";
+import "react-marketing-popups/Popout/style.css";
 
-export function Example() {
+export function DiscountPopout() {
   const [open, setOpen] = useState(false);
-  useTimerTrigger({ ms: 3000, onOpenChange: setOpen });
 
-  return (
-    <Popout id="popout-test" open={open} onOpenChange={setOpen}>
-      <div style={{ padding: 20 }}>
-        <h4>Special Offer: 10% Off Today Only!</h4>
-      </div>
-    </Popout>
-  );
-}
-```
-
-#### With persistence
-
-Use `useTriggerPersistence` to track whether the popup has been seen. Gate the `open` prop with `hasSeen()` so the popup only shows once per user.
-
-```tsx
-import { useState } from "react";
-import { Popout, useTimerTrigger, useTriggerPersistence } from "react-marketing-popups";
-
-export default function Example() {
-  const [open, setOpen] = useState(false);
-  const [ok, setOk] = useState(false);
-  const [fired] = useTimerTrigger({ ms: 3000, onOpenChange: setOpen });
-  const { hasSeen } = useTriggerPersistence({ id: 'popout-test', fired, isOk: ok, open });
+  useTimerTrigger({
+    ms: 3000,
+    onOpenChange: setOpen
+  });
 
   return (
     <Popout
-      id="popout-test"
-      open={open && !hasSeen()}
+      id="welcome-discount"
+      open={open}
       onOpenChange={setOpen}
-      isOk={ok}
-      closeOnOk
+      animation="zoom"
+      lockScroll
     >
-      <div style={{ padding: 20 }}>
-        <h4>Special Offer: 10% Off Today Only!</h4>
-        <button onClick={() => setOk(true)}>Claim offer</button>
+      <div style={{ padding: 24 }}>
+        <h2>Get 10% off your first order</h2>
+        <p>Join our mailing list to receive your discount code.</p>
+
+        <button type="button">
+          Get my discount
+        </button>
       </div>
     </Popout>
   );
 }
 ```
 
----
+That gives you:
 
-# Components Overview
+* a controlled React popout;
+* a three-second trigger;
+* built-in entrance and exit animation;
+* overlay dismissal;
+* body-scroll locking;
+* fully custom content.
 
-The library includes **three components**:
+## Show a campaign only once
 
-1. **Popout** – modal centered on screen
-2. **Banner** – full-width horizontal banner (top or bottom) or full-height vertical banner (left or right)
-3. **SlideIn** – panel sliding in from left or right
-
-**Banner**, **Popout** and **SlideIn** are core components — they are controlled manually via `open` / `onOpenChange`.
-
----
-
-### Shared Props
-
-All components share these props. *required
-
-| Prop | Type | Description | Default |
-| --- | --- | --- | --- |
-| `id`* | `string` | Unique key for persistence tracking | |
-| `open`* | `boolean` | Controls whether the component is visible | `false` |
-| `onOpenChange`* | `(open: boolean) => void` | Called when open state changes | |
-| `children`* | `ReactNode` | Content rendered inside the component | |
-| `isOk` | `boolean` | Signals the user completed the desired action | `false` |
-| `closeOnOk` | `boolean` | Close the component when `isOk` becomes true | `false` |
-| `duration` | `number` | Animation duration in ms | `300` |
-| `closeBtnClassname` | `string` | className for the close button | |
-
----
-
-# 1. Popout (Modal)
-
-### Import
+Combine a trigger with `useTriggerPersistence` to prevent the same campaign from appearing repeatedly.
 
 ```tsx
-import { Popout } from "react-marketing-popups";
+import { useState } from "react";
+import {
+  Popout,
+  useTimerTrigger,
+  useTriggerPersistence
+} from "react-marketing-popups";
+import "react-marketing-popups/Popout/style.css";
+
+export function PersistentDiscountPopout() {
+  const [open, setOpen] = useState(false);
+  const [claimed, setClaimed] = useState(false);
+
+  const [fired] = useTimerTrigger({
+    ms: 3000,
+    onOpenChange: setOpen
+  });
+
+  const { hasSeen } = useTriggerPersistence({
+    id: "first-order-discount",
+    fired,
+    open,
+    isOk: claimed
+  });
+
+  return (
+    <Popout
+      id="first-order-discount"
+      open={open && !hasSeen()}
+      onOpenChange={setOpen}
+      isOk={claimed}
+      closeOnOk
+    >
+      <div style={{ padding: 24 }}>
+        <h2>Get 10% off your first order</h2>
+
+        <button
+          type="button"
+          onClick={() => setClaimed(true)}
+        >
+          Claim offer
+        </button>
+      </div>
+    </Popout>
+  );
+}
 ```
 
-### Description
+The campaign is marked as seen when the visitor:
 
-A smooth animated modal centered on screen. Controlled manually via `open` and `onOpenChange`.
+* completes the desired action; or
+* closes the popup after its trigger has fired.
 
-### Example
+## Components
+
+All three components are controlled through `open` and `onOpenChange`. You decide when they appear and what they contain.
+
+### Popout
+
+A centred modal for offers, forms, announcements and confirmations.
 
 ```tsx
 import { useState } from "react";
 import { Popout } from "react-marketing-popups";
+import "react-marketing-popups/Popout/style.css";
 
-export default function Example() {
+export function NewsletterPopout() {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <button onClick={() => setOpen(true)}>Open Popout</button>
-      <Popout id="my-popout" open={open} onOpenChange={setOpen}>
-        <div style={{ padding: 20 }}>
-          <h4>Special Offer: 10% Off Today Only!</h4>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+      >
+        Join newsletter
+      </button>
+
+      <Popout
+        id="newsletter"
+        open={open}
+        onOpenChange={setOpen}
+        animation="zoom"
+        closeOnOverlay
+      >
+        <div style={{ padding: 24 }}>
+          <h2>Join the newsletter</h2>
+          <p>Receive product news and practical guides.</p>
         </div>
       </Popout>
     </>
@@ -196,276 +217,427 @@ export default function Example() {
 }
 ```
 
-### Props Table
+#### Popout props
 
-| Prop | Type | Description | Default |
-| --- | --- | --- | --- |
-| `lockScroll` | `boolean` | Locks body scroll while open | `false` |
-| `closeOnOverlay` | `boolean` | Close modal on overlay click | `true` |
-| `overlayClassName` | `string` | className for the overlay element | |
-| `contentClassName` | `string` | className for the content container | |
-| `elemProps` | `{ overlayElProps?: HTMLAttributes<HTMLDivElement>, containerElProps?: HTMLAttributes<HTMLDivElement> }` | Props for overlay and container elements | |
-| `animation` | `"fade"` \| `"zoom"` \| `"bounce"` | Animation effect | `"zoom"` |
+| Prop               | Type                           | Default  | Description                          |
+| ------------------ | ------------------------------ | -------- | ------------------------------------ |
+| `lockScroll`       | `boolean`                      | `false`  | Prevents body scrolling while open.  |
+| `closeOnOverlay`   | `boolean`                      | `true`   | Closes when the overlay is selected. |
+| `animation`        | `"fade" \| "zoom" \| "bounce"` | `"zoom"` | Entrance and exit animation.         |
+| `overlayClassName` | `string`                       | —        | Class for the overlay.               |
+| `contentClassName` | `string`                       | —        | Class for the content container.     |
+| `elemProps`        | `object`                       | —        | HTML props for internal elements.    |
 
----
+### Banner
 
-# 2. Banner
-
-Full-width horizontal or full-height vertical marketing banner.
-
-### Import
+A horizontal or vertical banner for announcements, promotions and notices.
 
 ```tsx
 import { Banner } from "react-marketing-popups";
+import "react-marketing-popups/Banner/style.css";
+
+export function ShippingBanner() {
+  return (
+    <Banner
+      id="free-shipping"
+      open
+      onOpenChange={() => undefined}
+      position="top"
+      animation="slide"
+    >
+      Free delivery on orders placed today.
+    </Banner>
+  );
+}
 ```
 
-### Example
+#### Banner props
 
-```tsx
-<Banner id="my-banner" open={open} onOpenChange={setOpen} position="bottom">
-  Free Shipping Ends Today!
-</Banner>
-```
+| Prop                 | Type                                     | Default    | Description                       |
+| -------------------- | ---------------------------------------- | ---------- | --------------------------------- |
+| `position`           | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Banner placement.                 |
+| `animation`          | `"fade" \| "slide" \| "bounce"`          | `"slide"`  | Entrance and exit animation.      |
+| `containerClassName` | `string`                                 | —          | Class for the root element.       |
+| `contentClassName`   | `string`                                 | —          | Class for the content element.    |
+| `elemProps`          | `object`                                 | —          | HTML props for internal elements. |
 
-### Props Table
+### SlideIn
 
-| Prop | Type | Description | Default |
-| --- | --- | --- | --- |
-| `position` | `"top"` \| `"bottom"` \| `"left"` \| `"right"` | Banner placement | `"bottom"` |
-| `animation` | `"fade"` \| `"slide"` \| `"bounce"` | Animation effect | `"slide"` |
-| `containerClassName` | `string` | className for the root element | |
-| `contentClassName` | `string` | className for the content container | |
-| `elemProps` | `{ containerElProps?: HTMLAttributes<HTMLDivElement>, contentElProps?: HTMLAttributes<HTMLDivElement> }` | Props for root and content elements | |
-
----
-
-# 3. SlideIn
-
-A fixed panel that slides in from the left or right edge of the screen.
-
-### Import
+A fixed panel that enters from either side of the viewport.
 
 ```tsx
 import { SlideIn } from "react-marketing-popups";
-```
+import "react-marketing-popups/SlideIn/style.css";
 
-### Example
-
-```tsx
-<SlideIn id="my-slidein" open={open} onOpenChange={setOpen} position="right">
-  Check out our latest features!
-</SlideIn>
-```
-
-### Props Table
-
-| Prop | Type | Description | Default |
-| --- | --- | --- | --- |
-| `position` | `"left"` \| `"right"` | Slide direction | `"left"` |
-| `animation` | `"fade"` \| `"slide"` \| `"bounce"` | Animation effect | `"slide"` |
-| `wrapperClassName` | `string` | className for the root element | |
-| `containerClassName` | `string` | className for the container element | |
-| `contentClassName` | `string` | className for the content element | |
-| `elemProps` | `{ wrapperElProps?: ComponentProps<'div'>, containerElProps?: HTMLAttributes<HTMLDivElement>, contentElProps?: HTMLAttributes<HTMLDivElement> }` | Props for wrapper, container, and content elements | |
-
----
-
-# Hooks
-
-Trigger hooks call `onOpenChange(true)` when they fire, directly setting your `open` state. Combine them with `useTriggerPersistence` to prevent re-showing after the user has already seen or engaged with the popup.
-
----
-
-## `useTimerTrigger({ ms?, onOpenChange? })`
-
-Fires once after a delay, calling `onOpenChange(true)`.
-
-| Arg | Type | Description | Default |
-| --- | --- | --- | --- |
-| `ms` | `number` | Delay before firing | `3000` |
-| `onOpenChange` | `(value: boolean) => void` | Called with `true` when timer fires | no-op |
-
-Returns `[fired, setFired]`.
-
-```tsx
-import { useState } from "react";
-import { Popout, useTimerTrigger } from "react-marketing-popups";
-
-export default function MyTimerPopout() {
-  const [open, setOpen] = useState(false);
-  useTimerTrigger({ ms: 4000, onOpenChange: setOpen });
-
+export function FeatureAnnouncement({
+  open,
+  setOpen
+}: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
   return (
-    <Popout id="popout-timer" open={open} onOpenChange={setOpen}>
-      <div style={{ padding: 20 }}>
-        <h4>Special Offer: 10% Off Today Only!</h4>
+    <SlideIn
+      id="feature-announcement"
+      open={open}
+      onOpenChange={setOpen}
+      position="right"
+      animation="slide"
+    >
+      <div style={{ padding: 24 }}>
+        <h2>A new feature is available</h2>
+        <p>Explore the latest addition to your dashboard.</p>
       </div>
-    </Popout>
+    </SlideIn>
   );
 }
 ```
 
----
+#### SlideIn props
 
-## `useScrollTrigger({ percent?, onOpenChange? })`
+| Prop                 | Type                            | Default   | Description                       |
+| -------------------- | ------------------------------- | --------- | --------------------------------- |
+| `position`           | `"left" \| "right"`             | `"left"`  | Side from which the panel enters. |
+| `animation`          | `"fade" \| "slide" \| "bounce"` | `"slide"` | Entrance and exit animation.      |
+| `wrapperClassName`   | `string`                        | —         | Class for the root wrapper.       |
+| `containerClassName` | `string`                        | —         | Class for the panel container.    |
+| `contentClassName`   | `string`                        | —         | Class for the content element.    |
+| `elemProps`          | `object`                        | —         | HTML props for internal elements. |
 
-Fires when the user scrolls past a percentage of the page, calling `onOpenChange(true)`.
+### Shared component props
 
-| Arg | Type | Description | Default |
-| --- | --- | --- | --- |
-| `percent` | `number` | Scroll depth threshold | `50` |
-| `onOpenChange` | `(value: boolean) => void` | Called with `true` when threshold is crossed | no-op |
+| Prop                | Type                      | Default  | Description                                  |
+| ------------------- | ------------------------- | -------- | -------------------------------------------- |
+| `id`                | `string`                  | Required | Unique campaign or persistence key.          |
+| `open`              | `boolean`                 | Required | Controls visibility.                         |
+| `onOpenChange`      | `(open: boolean) => void` | Required | Receives visibility changes.                 |
+| `children`          | `ReactNode`               | Required | Content rendered inside the component.       |
+| `isOk`              | `boolean`                 | `false`  | Indicates that the desired action succeeded. |
+| `closeOnOk`         | `boolean`                 | `false`  | Closes when `isOk` becomes `true`.           |
+| `duration`          | `number`                  | `300`    | Animation duration in milliseconds.          |
+| `closeBtnClassname` | `string`                  | —        | Class for the close button.                  |
 
-Returns `[fired, setFired]`.
+## Behavioural triggers
+
+Each trigger calls `onOpenChange(true)` when its condition is met and returns its fired state.
+
+### Time delay
 
 ```tsx
-import { useState } from "react";
-import { Popout, useScrollTrigger } from "react-marketing-popups";
-
-export default function MyScrollPopout() {
-  const [open, setOpen] = useState(false);
-  useScrollTrigger({ percent: 50, onOpenChange: setOpen });
-
-  return (
-    <Popout id="popout-scroll" open={open} onOpenChange={setOpen}>
-      <div style={{ padding: 20 }}>
-        <h4>Enjoying the content? Subscribe for more.</h4>
-      </div>
-    </Popout>
-  );
-}
+useTimerTrigger({
+  ms: 5000,
+  onOpenChange: setOpen
+});
 ```
 
----
+Useful for welcome offers, newsletter prompts and delayed announcements.
 
-## `useInactivityTrigger({ ms?, onOpenChange? })`
+| Option         | Type                      | Default |
+| -------------- | ------------------------- | ------- |
+| `ms`           | `number`                  | `3000`  |
+| `onOpenChange` | `(open: boolean) => void` | No-op   |
 
-Fires after the user is inactive for a given duration, calling `onOpenChange(true)`.
-
-| Arg | Type | Description | Default |
-| --- | --- | --- | --- |
-| `ms` | `number` | Inactivity duration before firing | `30000` |
-| `onOpenChange` | `(value: boolean) => void` | Called with `true` when inactivity is detected | no-op |
-
-Returns `[fired, setFired]`.
+### Scroll depth
 
 ```tsx
-import { useState } from "react";
-import { Popout, useInactivityTrigger } from "react-marketing-popups";
-
-export default function MyInactivityPopout() {
-  const [open, setOpen] = useState(false);
-  useInactivityTrigger({ ms: 10000, onOpenChange: setOpen });
-
-  return (
-    <Popout id="popout-inactivity" open={open} onOpenChange={setOpen}>
-      <div style={{ padding: 20 }}>
-        <h4>Still there? Here's a bonus just for you.</h4>
-      </div>
-    </Popout>
-  );
-}
+useScrollTrigger({
+  percent: 60,
+  onOpenChange: setOpen
+});
 ```
 
----
+Useful for showing a call to action after someone has engaged with an article or landing page.
 
-## `useExitTrigger({ topZonePx?, delayMs?, once?, onOpenChange? })`
+| Option         | Type                      | Default |
+| -------------- | ------------------------- | ------- |
+| `percent`      | `number`                  | `50`    |
+| `onOpenChange` | `(open: boolean) => void` | No-op   |
 
-Fires when the mouse moves toward the top edge of the viewport (exit intent), calling `onOpenChange(true)`.
-
-| Arg | Type | Description | Default |
-| --- | --- | --- | --- |
-| `topZonePx` | `number` | Pixels from top edge that define the exit zone | `50` |
-| `delayMs` | `number` | Delay before firing after exit intent detected | `0` |
-| `once` | `boolean` | Fire only once | `true` |
-| `onOpenChange` | `(value: boolean) => void` | Called with `true` on exit intent | no-op |
-
-Returns `[fired, setFired]`.
+### Inactivity
 
 ```tsx
-import { useState } from "react";
-import { Popout, useExitTrigger } from "react-marketing-popups";
-
-export default function MyExitPopout() {
-  const [open, setOpen] = useState(false);
-  useExitTrigger({ onOpenChange: setOpen });
-
-  return (
-    <Popout id="popout-exit" open={open} onOpenChange={setOpen}>
-      <div style={{ padding: 20 }}>
-        <h4>Wait — don't leave without your discount!</h4>
-      </div>
-    </Popout>
-  );
-}
+useInactivityTrigger({
+  ms: 15000,
+  onOpenChange: setOpen
+});
 ```
 
----
+Useful for assistance messages, reminders and re-engagement campaigns.
 
-## `useTriggerPersistence({ id, fired, open, isOk? })`
+| Option         | Type                      | Default |
+| -------------- | ------------------------- | ------- |
+| `ms`           | `number`                  | `30000` |
+| `onOpenChange` | `(open: boolean) => void` | No-op   |
 
-Tracks whether a triggered popup has been seen. Returns `hasSeen()` which you gate your `open` prop with — the popup will not reappear once the user has seen or engaged with it.
-
-Marks as seen when:
-- `isOk` becomes `true` (user completed desired action)
-- `fired && !open` (popup was closed after the trigger fired)
-
-| Prop | Type | Description |
-| --- | --- | --- |
-| `id` | `string` | Unique persistence key |
-| `fired` | `boolean` | Trigger fired state from a trigger hook |
-| `open` | `boolean` | Current open state |
-| `isOk` | `boolean` | Marks as seen when the user completes the desired action |
-
-Returns `{ hasSeen, markSeen, clear }`.
+### Exit intent
 
 ```tsx
-const [fired] = useTimerTrigger({ ms: 3000, onOpenChange: setOpen });
-const { hasSeen } = useTriggerPersistence({ id: 'my-popout', fired, open, isOk: ok });
-
-// Gate open with hasSeen():
-<Popout open={open && !hasSeen()} ...>
+useExitTrigger({
+  topZonePx: 50,
+  delayMs: 200,
+  once: true,
+  onOpenChange: setOpen
+});
 ```
 
----
+Useful for last-chance offers and abandonment campaigns on pointer-based devices.
 
-## `usePersistence(key)`
+| Option         | Type                      | Default |
+| -------------- | ------------------------- | ------- |
+| `topZonePx`    | `number`                  | `50`    |
+| `delayMs`      | `number`                  | `0`     |
+| `once`         | `boolean`                 | `true`  |
+| `onOpenChange` | `(open: boolean) => void` | No-op   |
 
-`localStorage`-backed helper for tracking whether a component has been seen. Use this when you need full manual control over persistence (e.g. in a `CorePersistenceView` pattern with a button-triggered popup).
+## Persistence
 
-| Arg | Type | Description |
-| --- | --- | --- |
-| `key` | `string` | Unique identifier |
+### `useTriggerPersistence`
 
-### Returned API
-
-| Method | Description |
-| --- | --- |
-| `hasSeen()` | Returns `true` if the key has been marked as seen |
-| `markSeen()` | Marks the key as seen |
-| `clear()` | Removes the key |
+Use this with one of the behavioural triggers.
 
 ```tsx
-const { hasSeen, markSeen, clear } = usePersistence("banner-offer");
+const [fired] = useScrollTrigger({
+  percent: 50,
+  onOpenChange: setOpen
+});
 
-// Use in a manually-triggered component:
+const {
+  hasSeen,
+  markSeen,
+  clear
+} = useTriggerPersistence({
+  id: "article-newsletter",
+  fired,
+  open,
+  isOk: subscribed
+});
+```
+
+| Option  | Type      | Description                               |
+| ------- | --------- | ----------------------------------------- |
+| `id`    | `string`  | Unique persistence key.                   |
+| `fired` | `boolean` | Fired state returned by a trigger.        |
+| `open`  | `boolean` | Current component state.                  |
+| `isOk`  | `boolean` | Whether the desired action was completed. |
+
+Returns:
+
+| Value        | Description                                        |
+| ------------ | -------------------------------------------------- |
+| `hasSeen()`  | Checks whether the campaign has already been seen. |
+| `markSeen()` | Marks the campaign as seen.                        |
+| `clear()`    | Clears its stored state.                           |
+
+### `usePersistence`
+
+Use the lower-level persistence hook when you want complete manual control.
+
+```tsx
+const {
+  hasSeen,
+  markSeen,
+  clear
+} = usePersistence("product-announcement");
+```
+
+```tsx
 <Banner
+  id="product-announcement"
   open={open && !hasSeen()}
   onOpenChange={setOpen}
-  onClose={markSeen}
 >
+  <button
+    type="button"
+    onClick={() => {
+      markSeen();
+      setOpen(false);
+    }}
+  >
+    Dismiss
+  </button>
+</Banner>
 ```
 
----
+## Styling
 
-# Storybook
+Components include built-in CSS, but their content and styling remain customisable.
 
-Launch storybook locally with `npm run storybook`
+### Import every component style
 
-# License
+```tsx
+import "react-marketing-popups/style.css";
+```
 
-N/A
+### Import only what you use
 
-# Contributions
+Component-level CSS imports are recommended:
 
-PRs, issues, feature requests, and improvements are welcome!
+```tsx
+import "react-marketing-popups/Popout/style.css";
+import "react-marketing-popups/Banner/style.css";
+import "react-marketing-popups/SlideIn/style.css";
+```
+
+Import the required stylesheet once near your application entry point.
+
+For example:
+
+```tsx
+// main.tsx or pages/_app.tsx
+import "react-marketing-popups/Popout/style.css";
+import "./app.css";
+```
+
+Your application stylesheet can then override the library defaults.
+
+```css
+.my-offer-popout {
+  border-radius: 1rem;
+  max-width: 32rem;
+}
+
+.my-offer-close-button {
+  font-size: 1.25rem;
+}
+```
+
+```tsx
+<Popout
+  id="my-offer"
+  open={open}
+  onOpenChange={setOpen}
+  contentClassName="my-offer-popout"
+  closeBtnClassname="my-offer-close-button"
+>
+  Your content
+</Popout>
+```
+
+You can also pass HTML attributes to the underlying elements through each component's `elemProps` API.
+
+## Component-level imports
+
+The package exposes individual components and hooks for more focused imports.
+
+```tsx
+import { Popout } from "react-marketing-popups/Popout";
+import { useExitTrigger } from "react-marketing-popups/hooks/useExitTrigger";
+import "react-marketing-popups/Popout/style.css";
+```
+
+Available component entry points:
+
+```text
+react-marketing-popups/Banner
+react-marketing-popups/Popout
+react-marketing-popups/SlideIn
+```
+
+Available hook entry points:
+
+```text
+react-marketing-popups/hooks/useTimerTrigger
+react-marketing-popups/hooks/useScrollTrigger
+react-marketing-popups/hooks/useInactivityTrigger
+react-marketing-popups/hooks/useExitTrigger
+react-marketing-popups/hooks/useTriggerPersistence
+react-marketing-popups/hooks/usePersistence
+```
+
+## Examples by use case
+
+The library can be composed for several common marketing experiences:
+
+| Use case                    | Suggested combination                   |
+| --------------------------- | --------------------------------------- |
+| Delayed newsletter form     | `Popout` + `useTimerTrigger`            |
+| Article subscription prompt | `SlideIn` + `useScrollTrigger`          |
+| Exit discount               | `Popout` + `useExitTrigger`             |
+| Product announcement        | `Banner` + `usePersistence`             |
+| Inactive-user assistance    | `SlideIn` + `useInactivityTrigger`      |
+| One-time onboarding message | Any component + `useTriggerPersistence` |
+
+Explore working variations in the [live demo](https://oluyoung.github.io/marketing-popups/) and [Storybook](https://oluyoung.github.io/react-marketing-popups/).
+
+## Why not use a general modal library?
+
+General modal and positioning libraries are useful foundations. They normally focus on rendering, focus management or positioning.
+
+`react-marketing-popups` focuses on the layer above those primitives:
+
+* campaign-oriented display components;
+* marketing-specific behavioural triggers;
+* repeat-display prevention;
+* built-in animation options;
+* a consistent API across popouts, banners and slide-ins.
+
+Use a lower-level primitive when you need to build every interaction yourself. Use this package when you need a reusable marketing-popup system.
+
+## Roadmap
+
+Possible future additions include:
+
+* additional campaign templates;
+* analytics event hooks;
+* frequency and time-based display limits;
+* mobile-specific triggers;
+* campaign prioritisation;
+* additional animation options;
+* more framework integration examples.
+
+Have a use case that is missing? [Open a feature request](https://github.com/oluyoung/react-marketing-popups/issues/new).
+
+## Feedback and production usage
+
+Using `react-marketing-popups` in a project?
+
+Please consider:
+
+* [starring the repository](https://github.com/oluyoung/react-marketing-popups);
+* [opening an issue](https://github.com/oluyoung/react-marketing-popups/issues) with feedback;
+* sharing the type of campaign you built;
+* suggesting an example or integration you would find useful.
+
+Real-world examples and feedback help determine what should be built next.
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+Good ways to contribute include:
+
+* reproducing or fixing a bug;
+* improving documentation;
+* adding tests;
+* creating a new Storybook example;
+* proposing an integration example;
+* improving a component or trigger API.
+
+To run the project locally:
+
+```bash
+git clone https://github.com/oluyoung/react-marketing-popups.git
+cd react-marketing-popups
+npm install
+npm run storybook
+```
+
+Run the test suite:
+
+```bash
+npm test
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+Before beginning a larger change, open an issue so the proposed approach can be discussed.
+
+Interested in helping maintain the project? Open an issue describing the areas you would like to work on.
+
+## Licence
+
+This project is licensed under the [ISC License](./LICENSE).
