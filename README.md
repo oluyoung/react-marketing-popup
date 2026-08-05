@@ -9,6 +9,7 @@ Create animated popouts, announcement banners and slide-in campaigns triggered b
 [Live Demo](https://oluyoung.github.io/marketing-popups/) · [Storybook](https://oluyoung.github.io/react-marketing-popups/) · [npm](https://www.npmjs.com/package/react-marketing-popups) · [Report a Bug](https://github.com/oluyoung/react-marketing-popups/issues/new) · [Request a Feature](https://github.com/oluyoung/react-marketing-popups/issues/new)
 
 
+![Popout](gifs/Popout.gif)
 
 </div>
 
