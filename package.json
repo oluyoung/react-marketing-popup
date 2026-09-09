@@ -1,7 +1,7 @@
 {
   "name": "react-marketing-popups",
   "description": "Animated React popouts, banners and slide-ins with timer, scroll, inactivity, exit-intent and persistence hooks",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "author": "Oluyoung <temi.olu@hotmail.com> (https://github.com/oluyoung)",
   "type": "module",
   "license": "ISC",
